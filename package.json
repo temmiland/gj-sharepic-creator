@@ -18,7 +18,7 @@
     "modern-screenshot": "^4.7.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router": "^7.18.2",
+    "react-router": "^7.18.7",
     "sass-embedded": "^1.102.0"
   },
   "devDependencies": {
@@ -40,6 +40,6 @@
   },
   "overrides": {
     "js-yaml": "^4.3.2",
-    "minimatch": "11.0.1"
+    "minimatch": "11.0.12"
   }
 }
