@@ -7,8 +7,8 @@
 # You may obtain a copy of the License at:
 #     - https://gjsharepics.temmi.land/license
 ################################################################################
-# Bun 1.4.4 includes the fix for CVE-2026-111497 (Node2Shell).
-FROM oven/bun:1.4.4 AS builder
+# Bun 1.4.5 includes the fix for CVE-2026-111497 (Node2Shell).
+FROM oven/bun:1.4.5-alpine AS builder
 
 LABEL MAINTAINER="Temmi Pietsch <welcome@temmi.land>"
 
@@ -19,16 +19,17 @@ COPY . /app
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+RUN apk upgrade --no-cache && apk add --no-cache git
 
 RUN bun --version && \
-	bun pm cache rm && \
-	bun i && \
+	bun install --frozen-lockfile && \
 	bun run build
 
 FROM nginx:stable-alpine
 
 LABEL maintainer="Temmi Pietsch <welcome@temmi.land>"
+
+RUN apk upgrade --no-cache
 
 COPY --from=builder /app/dist/ /usr/share/nginx/html/
 
