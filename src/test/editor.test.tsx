@@ -8,21 +8,21 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { GjSharePicGenerator } from '@/components/pages/GjSharePicGenerator';
+import { Editor } from '@/components/pages/Editor';
 import { Templates } from '@/components/pages/Templates';
-import { sharepicTemplates, storyTemplates } from '@/constants/gallery';
-import { saveCustomTemplateToStorage } from '@/utils/template-io';
+import { sharepicTemplates, storyTemplates } from '@/constants/templates';
+import { saveCustomTemplate } from '@/utils/template-storage';
+import { encodeTemplateForUrl } from '@/utils/template-url';
 
 function renderEditor(url: string, story = false) {
-	return render(<MemoryRouter initialEntries={[url]}><GjSharePicGenerator story={story} /></MemoryRouter>);
+	return render(<MemoryRouter initialEntries={[url]}><Editor type={story ? 'overlay' : 'sharepic'} /></MemoryRouter>);
 }
 
 const tab = (name: string) => screen.getByRole('tab', { name });
-const canvas = () => document.getElementById('sharepic-download')!;
+const canvas = () => document.querySelector<HTMLElement>('.editor__canvas .sharepic-canvas')!;
 
 beforeEach(() => {
 	localStorage.clear();
@@ -79,12 +79,65 @@ describe('Editor', () => {
 	});
 });
 
+describe('Shared links', () => {
+	const open = (search: string) => {
+		window.history.replaceState(null, '', `/sharepics?${search}`);
+		renderEditor('/sharepics');
+	};
+
+	it('opens and saves the template, then cleans up the address', () => {
+		const template = { ...sharepicTemplates.find(({ id }) => id === 'climate')!, id: 'shared', name: 'Geteilt' };
+		open(`t=${encodeTemplateForUrl(template)}`);
+		expect(canvas()).toHaveTextContent('Klima');
+		expect(window.location.search).toBe('');
+		fireEvent.click(tab('Vorlagen'));
+		expect(screen.getByRole('button', { name: 'Geteilt' })).toBeInTheDocument();
+	});
+
+	it.each(['t=kaputt', `t=${encodeTemplateForUrl(storyTemplates[0])}`])('reports a broken link or the wrong format (%.12s)', search => {
+		open(search);
+		expect(screen.getByText('Die geteilte Vorlage konnte nicht geladen werden.')).toBeInTheDocument();
+	});
+});
+
+describe('Dragging', () => {
+	const pointer = (type: string, target: Element | Window, clientX: number, clientY: number, pointerId = 1) =>
+		fireEvent(target, Object.assign(new MouseEvent(type, { bubbles: true, clientX, clientY }), { pointerId }));
+
+	it('follows only the pointer that started and stops when it is cancelled', () => {
+		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 360 } as DOMRect);
+		renderEditor('/sharepics?vorlage=climate');
+		const element = canvas().querySelector<HTMLElement>('.template-element')!;
+		const start = parseInt(element.style.top);
+		pointer('pointerdown', element, 0, 0);
+		pointer('pointermove', window, 0, -10);
+		expect(parseInt(element.style.top)).toBe(start - 10);
+		pointer('pointermove', window, 0, -40, 2);
+		expect(parseInt(element.style.top)).toBe(start - 10);
+		pointer('pointercancel', window, 0, -10);
+		pointer('pointermove', window, 0, -40);
+		expect(parseInt(element.style.top)).toBe(start - 10);
+		vi.restoreAllMocks();
+	});
+});
+
 describe('Free photos', () => {
 	it('sets the photo as background', () => {
 		renderEditor('/sharepics?vorlage=climate');
 		fireEvent.click(tab('Stil'));
 		fireEvent.click(screen.getByRole('button', { name: 'Wald' }));
 		expect(canvas().querySelector('img[src="/photos/wald.webp"]')).toBeInTheDocument();
+	});
+
+	it('undoes the photo together with its colour scheme', () => {
+		renderEditor('/sharepics?vorlage=climate');
+		const background = canvas().style.background;
+		fireEvent.click(tab('Stil'));
+		fireEvent.click(screen.getByRole('button', { name: 'Wald' }));
+		expect(canvas().style.background).not.toBe(background);
+		fireEvent.click(screen.getByRole('button', { name: 'Rückgängig' }));
+		expect(canvas().style.background).toBe(background);
+		expect(canvas().querySelector('img[src="/photos/wald.webp"]')).toBeNull();
 	});
 });
 
@@ -111,7 +164,7 @@ describe('Line spacing', () => {
 		renderEditor('/sharepics?vorlage=schedule');
 		fireEvent.click(screen.getByRole('button', { name: /^Text 14 Uhr/ }));
 		fireEvent.change(screen.getByRole('slider', { name: /^Absatzabstand/ }), { target: { value: '0.2' } });
-		const [first, second] = canvas().querySelectorAll<HTMLElement>('.text p');
+		const [first, second] = canvas().querySelectorAll<HTMLElement>('.sharepic-text p');
 		expect(first.style.margin).toBe('1em 0px 0px');
 		expect(second.style.margin).toBe('0.2em 0px 0px');
 	});
@@ -137,7 +190,7 @@ describe('Templates page', () => {
 	});
 
 	it('shows saved templates, and the editor opens them', () => {
-		saveCustomTemplateToStorage({ ...sharepicTemplates[0], id: 'mine', name: 'Meine Vorlage' });
+		saveCustomTemplate({ ...sharepicTemplates[0], id: 'mine', name: 'Meine Vorlage' });
 		const { unmount } = renderPage('/vorlagen');
 		expect(screen.getByRole('link', { name: 'Meine Vorlage' })).toHaveAttribute('href', '/sharepics?vorlage=mine');
 		unmount();

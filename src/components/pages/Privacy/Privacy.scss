@@ -8,9 +8,9 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-@use '../../../page' as *;
+@use '../../../styles/page' as *;
 
-.hdg-privacy {
+.privacy-page {
 	@include page;
 	position: relative;
 	.deco:nth-of-type(1) { width: clamp(6.4rem, 13vw, 16rem); right: 0; top: clamp(2.4rem, 3.4vw, 4.6rem); transform: rotate(-6deg); }

@@ -27,7 +27,7 @@ export function Header() {
 					<span className="brand__logo">Grüne<br /><span>Jugend</span></span>
 					<span className="brand__name">Sharepic Creator</span>
 				</Link>
-				<button className="site-header__toggle icon-button" aria-expanded={open} aria-controls="navigation" aria-label="Menü" onClick={() => setOpen(!open)}>
+				<button type="button" className="site-header__toggle icon-button" aria-expanded={open} aria-controls="navigation" aria-label="Menü" onClick={() => setOpen(!open)}>
 					<Icon name={open ? 'close' : 'menu'} />
 				</button>
 				<nav id="navigation" aria-label="Hauptnavigation" className={open ? 'is-open' : ''} onClick={() => setOpen(false)}>

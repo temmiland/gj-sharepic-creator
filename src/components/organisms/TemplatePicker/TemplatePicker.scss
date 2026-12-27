@@ -26,4 +26,4 @@
 	> span { display: block; margin-top: 1rem; font-size: 1.4rem; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
 	&__actions { display: flex; margin: .2rem 0 0 -1rem; .tool-button { width: 3.8rem; height: 3.8rem; } }
 }
-.template-error { margin-top: 1.6rem; }
+.file-input + .form-error { margin-top: 1.6rem; }

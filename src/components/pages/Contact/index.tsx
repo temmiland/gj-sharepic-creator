@@ -38,22 +38,22 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 
 export function Contact() {
 	return (
-		<div className="hdg-contact">
-			<section className="hdg-contact__hero">
+		<div className="contact-page">
+			<section className="contact-page__hero">
 				<div>
 					<h1>Schreib <span className="marker">mir!</span></h1>
 					<p>Du hast Fragen, Anregungen oder Feedback zum Sharepic Creator? Ich freue mich über jede Nachricht.</p>
 					<a className="pill pill--dark" href="mailto:welcome@temmi.land"><Icon name="mail" />welcome@temmi.land</a>
 				</div>
-				<div className="hdg-contact__art" aria-hidden="true">
+				<div className="contact-page__art" aria-hidden="true">
 					<img className="deco" src="/stickers/zacken-pink.svg" alt="" />
-					<div className="hdg-contact__card"><img src="/pictograms/Sprechblase.svg" alt="" /></div>
+					<div className="contact-page__card"><img src="/pictograms/Sprechblase.svg" alt="" /></div>
 					<Smiley className="deco" />
 					<img className="deco" src="/stickers/kringel-schwarz.svg" alt="" />
 				</div>
 			</section>
 
-			<div className="hdg-contact__notes">
+			<div className="contact-page__notes">
 				{notes.map(note => (
 					<a key={note.href} href={note.href} {...external}>
 						<img src={`/pictograms/${note.icon}.svg`} alt="" />
@@ -64,7 +64,7 @@ export function Contact() {
 				))}
 			</div>
 
-			<div className="hdg-contact__profiles">
+			<div className="contact-page__profiles">
 				{profiles.map(profile => (
 					<section key={profile.title}>
 						<h2>{profile.title}</h2>

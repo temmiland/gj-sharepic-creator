@@ -8,26 +8,27 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-export const CANVAS_WIDTH = 360;
-export const CANVAS_HEIGHT = 450;
-
-export const STORY_CANVAS_WIDTH = 360;
-export const STORY_CANVAS_HEIGHT = 640;
+import type { TemplateType } from '@/types/template';
 
 export interface CanvasConfig {
 	width: number;
 	height: number;
 	transparentBackground: boolean;
+	templateType: TemplateType;
 }
 
 export const SHAREPIC_CANVAS_CONFIG: CanvasConfig = {
-	width: CANVAS_WIDTH,
-	height: CANVAS_HEIGHT,
+	width: 360,
+	height: 450,
 	transparentBackground: false,
+	templateType: 'sharepic',
 };
 
 export const STORY_CANVAS_CONFIG: CanvasConfig = {
-	width: STORY_CANVAS_WIDTH,
-	height: STORY_CANVAS_HEIGHT,
+	width: 360,
+	height: 640,
 	transparentBackground: true,
+	templateType: 'overlay',
 };
+
+export const getCanvasConfig = (type: TemplateType) => type === 'overlay' ? STORY_CANVAS_CONFIG : SHAREPIC_CANVAS_CONFIG;

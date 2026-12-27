@@ -1,0 +1,120 @@
+/*******************************************************************************
+ * gj-sharepic-creator
+ * Copyright (c) 2025-2026 temmiland
+ *
+ * Licensed under the Affero General Public License (AGPL) Version 3.0;
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ *     - https://gjsharepics.temmi.land/license
+ *******************************************************************************/
+
+@use 'fonts';
+
+*, *::before, *::after {
+	box-sizing: border-box;
+}
+
+html {
+	font-size: 62.5%;
+	--paper: #faf9f3;
+	--ink: #141711;
+	--muted: #565951;
+	--lime: #c1ff70;
+	--line: #dcded4;
+	--error: #a3241c;
+	--focus: #5b45bc;
+	--gutter: clamp(2rem, 6.4vw, 11rem);
+	--page: 128rem;
+	accent-color: #347652;
+}
+
+body {
+	margin: 0;
+	padding: 0;
+	width: 100%;
+	min-width: 320px;
+	font-family: "Wix Madefor Display", system-ui, Avenir, Helvetica, Arial, sans-serif;
+	font-size: 1.6rem;
+	font-weight: 400;
+	line-height: 1.5;
+	color: var(--ink);
+	background: var(--paper);
+
+	color-scheme: light;
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+button:disabled { opacity: .42; cursor: default; }
+a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+::selection { color: var(--ink); background: var(--lime); }
+.site-width {
+	width: min(var(--page), 100% - var(--gutter) * 2);
+	margin-inline: auto;
+}
+.marker {
+	display: inline-block;
+	position: relative;
+	isolation: isolate;
+	&::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: .11em -.21em -.085em -.13em;
+		transform: rotate(-1.6deg);
+		background: var(--lime);
+		clip-path: polygon(0 3%, 81% 0, 100% 1%, 99.3% 12%, 100% 18%, 99.4% 29%, 99.7% 42%, 99% 63%, 99.4% 72%, 98.9% 92%, 99.3% 97%, 8% 100%, .4% 97%, .7% 82%, 0 79%, .55% 61%, 0 52%, .35% 30%, 0 21%);
+	}
+}
+/* Decorative stickers, placed by each page */
+.deco { position: absolute; pointer-events: none; user-select: none; }
+.icon { flex: none; vertical-align: middle; }
+.pill, .icon-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: .9rem;
+	white-space: nowrap;
+	border-radius: 100px;
+	min-height: 4.4rem;
+	padding: 0 2rem;
+	border: 1.5px solid var(--ink);
+	text-decoration: none;
+	font-size: 1.55rem;
+	font-weight: 750;
+	line-height: 1.2;
+	transition: background .16s, color .16s, transform .16s;
+	&--dark { background: var(--ink); color: white; }
+	&:hover:not(:disabled) { background: var(--lime); color: var(--ink); transform: translateY(-2px); }
+	&:active:not(:disabled) { transform: translateY(0); }
+}
+.icon-button { padding: 0; width: 4.4rem; flex: none; }
+/* Transparent parts of an overlay */
+.checkerboard {
+	background: repeating-conic-gradient(#ededeb 0 25%, white 0 50%) 0 0 / 20px 20px;
+}
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		animation: none !important;
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+}

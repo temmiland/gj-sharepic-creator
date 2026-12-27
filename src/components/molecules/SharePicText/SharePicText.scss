@@ -8,19 +8,12 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-.text {
+.sharepic-text p {
 	position: relative;
+	/* The boxes of highlighted text are behind the text, but not behind the paragraph */
+	isolation: isolate;
+	font-weight: 550;
+	text-align: left;
 
-	p {
-		font-size: 1.4rem;
-		text-align: left;
-		font-weight: 550;
-		line-height: 1.6;
-		position: relative;
-		isolation: isolate;
-
-		em {
-			font-family: 'Wix Madefor Text';
-		}
-	}
+	em { font-family: 'Wix Madefor Text'; }
 }

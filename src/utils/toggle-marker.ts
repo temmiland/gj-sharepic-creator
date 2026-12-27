@@ -9,13 +9,14 @@
  *******************************************************************************/
 
 type Char = { char: string; on: boolean };
+type Selection = { value: string; start: number; end: number };
 
 /**
  * Switches an inline marker such as #…# on or off for a selection.
  * Existing pairs are resolved first, so overlapping or multi-line selections never leave
  * unpaired markers behind. Without a selection the word at the cursor is used.
  */
-export function toggleMarker(value: string, start: number, end: number, marker: string): { value: string; start: number; end: number } {
+export function toggleMarker(value: string, start: number, end: number, marker: string): Selection {
 	const chars: Char[] = [];
 	let from = 0;
 	let to = 0;
@@ -67,4 +68,16 @@ export function toggleMarker(value: string, start: number, end: number, marker: 
 		if (item.on && !chars[index + 1]?.on) result += marker;
 	});
 	return { value: result, start: newStart, end: newEnd };
+}
+
+/** Switches a marker at the start of the line in which the selection begins. */
+export function toggleLineMarker(value: string, start: number, end: number, marker: string): Selection {
+	const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+	const isOn = value.startsWith(marker, lineStart);
+	const shift = isOn ? -marker.length : marker.length;
+	return {
+		value: value.slice(0, lineStart) + (isOn ? value.slice(lineStart + marker.length) : marker + value.slice(lineStart)),
+		start: Math.max(lineStart, start + shift),
+		end: Math.max(lineStart, end + shift),
+	};
 }

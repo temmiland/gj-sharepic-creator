@@ -9,7 +9,7 @@
  *******************************************************************************/
 
 import { describe, it, expect } from 'vitest';
-import { getElementTypeLabel } from '@/utils/element-labels';
+import { getElementTypeLabel } from '@/utils/elements';
 
 describe('getElementTypeLabel', () => {
 	it('returns correct German labels for all element types', () => {

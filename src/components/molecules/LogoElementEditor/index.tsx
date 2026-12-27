@@ -8,21 +8,14 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import { useSharePic } from '@/context/SharePicContext';
 import { Input } from '@/components/atoms/Input';
-import type { LogoElement } from '@/types/template';
+import type { ElementEditorProps, LogoElement } from '@/types/template';
 
-export function LogoElementEditor({ element }: { element: LogoElement }) {
-	const { dispatch } = useSharePic();
+export function LogoElementEditor({ element, onChange }: ElementEditorProps<LogoElement>) {
 	return (
 		<label className="field">
 			Ortsgruppe
-			<Input
-				type="text"
-				value={element.localGroup}
-				onChange={event => dispatch({ type: 'UPDATE_ELEMENT', payload: { id: element.id, changes: { localGroup: event.target.value } } })}
-				placeholder="z. B. Leipzig"
-			/>
+			<Input type="text" value={element.localGroup} onChange={event => onChange({ localGroup: event.target.value })} placeholder="z. B. Leipzig" />
 		</label>
 	);
 }

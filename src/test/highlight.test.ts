@@ -10,7 +10,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { parseHeadingLine } from '@/utils/heading-segments';
-import { toggleMarker } from '@/utils/toggle-marker';
+import { parseRichText, type RichTextNode } from '@/utils/rich-text';
+import { toggleLineMarker, toggleMarker } from '@/utils/toggle-marker';
 
 /** Highlighted parts in brackets, so edges and spaces are easy to read. */
 const show = (line: string) => parseHeadingLine(line).map(({ text, highlighted }) => highlighted ? `[${text}]` : text).join('');
@@ -52,4 +53,29 @@ describe('toggleMarker', () => {
 		['‹retten\nstatt›', '#‹retten#\n#statt›#'],
 		['‹›', '‹›'],
 	])('%j → %j', (input, expected) => expect(toggle(input)).toBe(expected));
+});
+
+describe('toggleLineMarker', () => {
+	it.each([
+		['eins\nzwei', 6, '*', 'eins\n*zwei', 7],
+		['eins\n*zwei', 7, '*', 'eins\nzwei', 6],
+		['eins', 0, '*', '*eins', 1],
+		['*eins', 0, '*', 'eins', 0],
+		['', 0, '*', '*', 1],
+	])('%j at %i', (value, cursor, marker, expected, newCursor) => {
+		expect(toggleLineMarker(value, cursor, cursor, marker)).toEqual({ value: expected, start: newCursor, end: newCursor });
+	});
+});
+
+describe('parseRichText', () => {
+	const show = (nodes: RichTextNode[]): string => nodes.map(node => typeof node === 'string' ? node : `<${node.style}>${show(node.children)}</>`).join('');
+
+	it.each([
+		['nur Text', 'nur Text'],
+		['*fett* und _kursiv_', '<bold>fett</> und <italic>kursiv</>'],
+		['%Kasten mit *fett*%', '<accent>Kasten mit <bold>fett</></>'],
+		['%eins% #zwei#', '<accent>eins</><highlight>zwei</>'],
+		['*eins* *zwei*', '<bold>eins</> <bold>zwei</>'],
+		['5 * 3', '5 * 3'],
+	])('%j → %j', (text, expected) => expect(show(parseRichText(text))).toBe(expected));
 });

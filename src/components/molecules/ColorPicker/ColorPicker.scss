@@ -21,7 +21,7 @@
 		transition: transform .16s;
 		&:hover { transform: scale(1.07); }
 		&:has(:checked) { box-shadow: 0 0 0 3px #fffefa, 0 0 0 5.5px var(--ink); }
-		&:has(:focus-visible) { outline: 3px solid #5b45bc; outline-offset: 7px; }
+		&:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 7px; }
 	}
 	input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 }

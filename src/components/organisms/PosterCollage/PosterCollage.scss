@@ -1,0 +1,66 @@
+/*******************************************************************************
+ * gj-sharepic-creator
+ * Copyright (c) 2025-2026 temmiland
+ *
+ * Licensed under the Affero General Public License (AGPL) Version 3.0;
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ *     - https://gjsharepics.temmi.land/license
+ *******************************************************************************/
+
+.collage {
+	position: relative;
+	aspect-ratio: 1.33;
+	container-type: inline-size;
+	.poster {
+		position: absolute;
+		width: 41%;
+		aspect-ratio: 4 / 5;
+		box-shadow: 0 2px 3px #241d191a, 0 12px 20px -8px #2c201f42;
+		animation: lay-down .52s cubic-bezier(.15,.74,.34,1) backwards;
+	}
+	.poster:nth-of-type(1) { top: 14%; left: -1%; transform: rotate(-9deg); }
+	.poster:nth-of-type(2) { top: -2%; left: 28%; transform: rotate(2deg); animation-delay: .08s; }
+	.poster:nth-of-type(3) { bottom: 1%; right: -3%; transform: rotate(9deg); animation-delay: .16s; }
+	.tape {
+		z-index: 1;
+		position: absolute;
+		width: 47%;
+		height: 10%;
+		top: -4.5%;
+		left: 24%;
+		transform: rotate(-5deg);
+		background: #e6e1caac url('/grain.svg');
+		clip-path: polygon(0 0,100% 0,98% 17%,100% 29%,99% 42%, 100% 60%,98% 70%,99% 81%,98% 100%,0 100%,1% 88%,0 80%,2% 55%,1% 42%,2% 29%,1% 15%);
+	}
+	.clip {
+		position: absolute;
+		top: -11%;
+		left: 12%;
+		width: 13%;
+		z-index: 1;
+		transform: rotate(7deg);
+		/* Appears once the sheet is drawn and has landed, otherwise it flickers behind it */
+		animation: clip-on .3s .72s cubic-bezier(.2,.8,.3,1.2) backwards;
+	}
+	.smiley {
+		position: absolute;
+		right: -8%;
+		top: 25%;
+		width: 17%;
+		transform: rotate(14deg);
+		filter: drop-shadow(0 3px 2px #19132330);
+		animation: lay-down .45s .26s backwards;
+	}
+	&__rays { position: absolute; left: -7%; top: 5%; width: 11%; }
+	&__loop { position: absolute; left: -8%; bottom: -5%; width: 24%; transform: rotate(-12deg); }
+}
+@keyframes clip-on {
+	from { opacity: 0; translate: 0 -45%; }
+}
+@keyframes lay-down {
+	from { opacity: 0; scale: 1.08; translate: 0 -12px; rotate: -5deg; }
+}
+@media (max-width: 760px) {
+	.collage { width: min(92%, 44rem); margin-inline: auto; text-align: left; }
+}

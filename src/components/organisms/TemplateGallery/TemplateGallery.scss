@@ -1,0 +1,56 @@
+/*******************************************************************************
+ * gj-sharepic-creator
+ * Copyright (c) 2025-2026 temmiland
+ *
+ * Licensed under the Affero General Public License (AGPL) Version 3.0;
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ *     - https://gjsharepics.temmi.land/license
+ *******************************************************************************/
+
+.gallery {
+	position: relative;
+	border-top: 1px solid var(--line);
+	padding: 4.2rem 0 6rem;
+	background: #fffefa;
+	&__header, &__arrows { display: flex; align-items: center; }
+	&__header { gap: 3.2rem; margin-bottom: 2.8rem; }
+	h2 { font-size: clamp(2.8rem, 2.65vw, 4rem); font-weight: 800; line-height: 1.1; margin: 0; letter-spacing: -.035em; }
+	&__arrows { margin-left: auto; gap: 1.2rem; a { margin-right: .8rem; font-weight: 700; } }
+	&__track {
+		display: grid;
+		grid-auto-flow: column;
+		--gap: clamp(1.4rem, 1.6vw, 2.5rem);
+		grid-auto-columns: calc((100% - var(--gap) * 4) / 5);
+		gap: var(--gap);
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scroll-behavior: smooth;
+		scrollbar-width: none;
+		padding: 1rem 0;
+		margin-top: -1rem;
+		a { scroll-snap-align: start; outline-offset: -3px; }
+	}
+}
+@media (max-width: 1100px) {
+	.gallery__track { grid-auto-columns: calc((100% - var(--gap) * 3) / 4); }
+}
+@media (max-width: 940px) and (min-width: 761px) {
+	.gallery__header { gap: 1.6rem; }
+}
+@media (max-width: 760px) {
+	.gallery {
+		padding-block: 3.2rem;
+		&__header { flex-wrap: wrap; gap: 1.8rem .5rem; margin-bottom: 2rem; }
+		.format-filter { width: 100%; order: 1; }
+		&__arrows a { margin-right: 0; }
+		/* Swiping replaces the arrows */
+		.icon-button { display: none; }
+		&__track { grid-auto-columns: 37%; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); }
+	}
+}
+@media (max-width: 530px) {
+	.gallery h2 { font-size: 5.9vw; }
+	.gallery__arrows a { font-size: 1.4rem; }
+	.gallery__track { grid-auto-columns: 54%; }
+}

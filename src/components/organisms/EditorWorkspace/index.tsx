@@ -1,0 +1,120 @@
+/*******************************************************************************
+ * gj-sharepic-creator
+ * Copyright (c) 2025-2026 temmiland
+ *
+ * Licensed under the Affero General Public License (AGPL) Version 3.0;
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ *     - https://gjsharepics.temmi.land/license
+ *******************************************************************************/
+
+import { useCallback, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { ErrorBoundary } from '@/components/atoms/ErrorBoundary';
+import { Icon } from '@/components/atoms/Icon';
+import { Artwork } from '@/components/organisms/Artwork';
+import { EditableArtwork } from '@/components/organisms/EditableArtwork';
+import { EditorPanel, type EditorTab } from '@/components/organisms/EditorPanel';
+import { EditorToolbar } from '@/components/organisms/EditorToolbar';
+import { FullscreenPreview } from '@/components/organisms/FullscreenPreview';
+import { SelectionBar } from '@/components/organisms/SelectionBar';
+import { useFitScale } from '@/hooks/useFitScale';
+import { useNotice } from '@/hooks/useNotice';
+import { useSharedTemplate } from '@/hooks/useSharedTemplate';
+import { useSharePic } from '@/hooks/useSharePic';
+import { copyTemplateLink } from '@/services/share-link';
+import type { SharePicTemplate } from '@/types/template';
+import { downloadBlob } from '@/utils/download';
+import { EXPORT_SCALE, exportArtwork } from '@/utils/export-artwork';
+import { stateToTemplate, templateToState } from '@/utils/template-state';
+import './EditorWorkspace.scss';
+
+const isOnElement = (event: React.SyntheticEvent) => !!(event.target as Element).closest('.template-element');
+
+/** Stage and settings of the editor. */
+export function EditorWorkspace({ startTab }: { startTab: EditorTab }) {
+	const { state, dispatch, saveCustomTemplate, canvasConfig } = useSharePic();
+	const { width, height, transparentBackground, templateType } = canvasConfig;
+	const [tab, setTab] = useState<EditorTab>(startTab);
+	const [busy, setBusy] = useState<'download' | 'share' | null>(null);
+	const [fullscreen, setFullscreen] = useState(false);
+	const [notice, setNotice] = useNotice();
+	const { area, scale } = useFitScale(width, height);
+	const workspace = useRef<HTMLDivElement>(null);
+	const exportArea = useRef<HTMLDivElement>(null);
+
+	const openShared = useCallback((template: SharePicTemplate | null) => {
+		if (!template) {
+			setNotice({ text: 'Die geteilte Vorlage konnte nicht geladen werden.', error: true });
+			return;
+		}
+		dispatch({ type: 'LOAD_TEMPLATE', payload: templateToState(template) });
+		setTab('content');
+		try {
+			saveCustomTemplate(template);
+		} catch {
+			setNotice({ text: 'Vorlage geladen, aber der Browserspeicher ist voll.', error: true });
+		}
+	}, [dispatch, saveCustomTemplate, setNotice]);
+	useSharedTemplate(templateType, openShared);
+
+	const download = async () => {
+		setBusy('download');
+		try {
+			// The unscaled copy never shows selection handles
+			const image = await exportArtwork(exportArea.current!.firstElementChild as HTMLElement, canvasConfig);
+			const time = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+			downloadBlob(image, `gj-${templateType === 'overlay' ? 'story-overlay' : 'sharepic'}-${time}.png`);
+			setNotice({ text: `Heruntergeladen in ${width * EXPORT_SCALE} × ${height * EXPORT_SCALE} px` });
+		} catch {
+			setNotice({ text: 'Das Bild konnte nicht erstellt werden. Versuch es noch einmal.', error: true });
+		}
+		setBusy(null);
+	};
+
+	const share = async () => {
+		setBusy('share');
+		const error = await copyTemplateLink(stateToTemplate(state, canvasConfig));
+		if (error) setNotice({ text: error, error: true });
+		else setNotice({ text: state.backgroundImageUploaded ? 'Link kopiert. Dein Hintergrundbild ist nicht enthalten.' : 'Link kopiert' });
+		setBusy(null);
+	};
+
+	const editSelected = () => {
+		// The field to focus only exists once the tab is open
+		flushSync(() => setTab('content'));
+		workspace.current!.querySelector<HTMLElement>('.element-editor--selected :is(textarea, input)')?.focus();
+	};
+
+	return (
+		<div className="editor" ref={workspace}>
+			<div className="editor__stage">
+				<EditorToolbar busy={busy} onFullscreen={() => setFullscreen(true)} onShare={share} onDownload={download} />
+				<div
+					className="editor__area"
+					onPointerDown={event => { if (event.target === event.currentTarget) dispatch({ type: 'SELECT_ELEMENT', payload: null }); }}
+					onClick={event => { if (isOnElement(event)) setTab('content'); }}
+					onDoubleClick={event => { if (isOnElement(event)) editSelected(); }}
+				>
+					<div className="editor__measure" ref={area} />
+					{/* zoom instead of transform: the hit area shrinks with the canvas, which iOS Safari needs */}
+					<div className={`editor__canvas${transparentBackground ? ' checkerboard' : ''}`} style={{ zoom: scale, '--scale': scale } as React.CSSProperties}>
+						<ErrorBoundary><EditableArtwork /></ErrorBoundary>
+					</div>
+				</div>
+				<SelectionBar onEdit={editSelected} />
+				<div className="editor__notice" role="status">
+					{notice && <p className={notice.error ? 'is-error' : ''}>{!notice.error && <Icon name="check" size={18} />}{notice.text}</p>}
+				</div>
+			</div>
+
+			<EditorPanel tab={tab} onTabChange={setTab} />
+
+			<div className="editor__export" ref={exportArea} aria-hidden="true">
+				<Artwork state={state} canvasConfig={canvasConfig} />
+			</div>
+
+			{fullscreen && <FullscreenPreview onClose={() => setFullscreen(false)} />}
+		</div>
+	);
+}

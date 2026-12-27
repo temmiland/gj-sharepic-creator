@@ -8,6 +8,8 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
+export type TemplateType = 'sharepic' | 'overlay';
+
 export type TemplateElementType = 'heading' | 'text' | 'logo' | 'arrow' | 'pictogram' | 'image';
 
 export interface TemplateElementBase {
@@ -79,7 +81,7 @@ export interface SharePicTemplate {
 	id: string;
 	name: string;
 	version: number;
-	templateType: 'sharepic' | 'overlay';
+	templateType: TemplateType;
 	canvas: {
 		width: number;
 		height: number;
@@ -92,3 +94,9 @@ export interface SharePicTemplate {
 	};
 	elements: TemplateElement[];
 }
+
+/** Props of the form for one element type */
+export type ElementEditorProps<Element extends TemplateElement> = {
+	element: Element;
+	onChange: (changes: Partial<Element>) => void;
+};

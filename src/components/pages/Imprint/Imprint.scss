@@ -8,9 +8,9 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-@use '../../../page' as *;
+@use '../../../styles/page' as *;
 
-.hdg-imprint {
+.imprint-page {
 	@include page;
 	position: relative;
 	.deco:nth-of-type(1) { width: clamp(7rem, 14vw, 17rem); right: 0; top: clamp(2.4rem, 3.4vw, 5rem); transform: rotate(8deg); }

@@ -9,7 +9,7 @@
  *******************************************************************************/
 
 import type { TemplateElement } from '@/types/template';
-import { CANVAS_WIDTH, CANVAS_HEIGHT } from '@/constants/canvas';
+import { SHAREPIC_CANVAS_CONFIG } from '@/constants/canvas';
 
 export function getElementSize(element: TemplateElement): { w: number; h: number } {
 	switch (element.type) {
@@ -32,12 +32,12 @@ export function getElementSize(element: TemplateElement): { w: number; h: number
 	}
 }
 
-export function centerElementHorizontally(element: TemplateElement, canvasWidth = CANVAS_WIDTH): number {
+export function centerElementHorizontally(element: TemplateElement, canvasWidth = SHAREPIC_CANVAS_CONFIG.width): number {
 	const { w } = getElementSize(element);
 	return Math.round((canvasWidth - w) / 2);
 }
 
-export function centerElementVertically(element: TemplateElement, canvasHeight = CANVAS_HEIGHT): number {
+export function centerElementVertically(element: TemplateElement, canvasHeight = SHAREPIC_CANVAS_CONFIG.height): number {
 	const { h } = getElementSize(element);
 	return Math.round((canvasHeight - h) / 2);
 }

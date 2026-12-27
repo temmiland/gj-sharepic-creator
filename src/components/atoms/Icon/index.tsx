@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * gj-sharepic-creator
+ * Copyright (c) 2025-2026 temmiland
+ *
+ * Licensed under the Affero General Public License (AGPL) Version 3.0;
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ *     - https://gjsharepics.temmi.land/license
+ *******************************************************************************/
+
 const paths = {
 	heart: 'M20.5 5.5a5.4 5.4 0 0 0-7.7 0l-.8.9-.8-.9a5.4 5.4 0 0 0-7.7 7.7L12 21l8.5-7.8a5.4 5.4 0 0 0 0-7.7Z',
 	external: 'M5 19 19 5M6 5h13v13',
@@ -28,7 +38,9 @@ const paths = {
 	edit: 'm4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4',
 };
 
-export function Icon({ name, size = 20 }: { name: keyof typeof paths; size?: number }) {
+export type IconName = keyof typeof paths;
+
+export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 	return (
 		<svg aria-hidden="true" className="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
 			<path d={paths[name]} />

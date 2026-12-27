@@ -8,29 +8,30 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import type { ColorSet, HighlightColor } from '@/types/design-tokens';
-import { getColorLabel } from '@/utils/color-labels';
+import type { HighlightColor } from '@/types/design-tokens';
+import { getColorLabel } from '@/utils/colors';
 import './ColorPicker.scss';
 
-type ColorPickerProps = {
-	legend: string;
-	colors: HighlightColor[] | ColorSet[];
-	color: HighlightColor | ColorSet;
-	handleColor: (event: React.ChangeEvent<HTMLInputElement>) => void;
+type ColorPickerProps<Color> = {
+	label: string;
+	colors: Color[];
+	value: Color;
+	onChange: (color: Color) => void;
 };
 
-export function ColorPicker({ legend, colors, color, handleColor }: ColorPickerProps) {
+/** Also takes colour schemes, which are highlight colours with an accent. */
+export function ColorPicker<Color extends HighlightColor>({ label, colors, value, onChange }: ColorPickerProps<Color>) {
 	return (
-		<div className="color-picker" role="radiogroup" aria-label={legend}>
-			{colors.map(c => (
-				<label key={c.name} title={getColorLabel(c.name)} style={{ background: c.backgroundColor }}>
+		<div className="color-picker" role="radiogroup" aria-label={label}>
+			{colors.map(color => (
+				<label key={color.name} title={getColorLabel(color.name)} style={{ background: color.backgroundColor }}>
 					<input
 						type="radio"
-						name={legend}
-						value={c.name}
-						checked={color.name === c.name}
-						onChange={handleColor}
-						aria-label={getColorLabel(c.name)}
+						name={label}
+						value={color.name}
+						checked={value.name === color.name}
+						onChange={() => onChange(color)}
+						aria-label={getColorLabel(color.name)}
 					/>
 				</label>
 			))}

@@ -8,30 +8,21 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import { useLocation } from 'react-router';
 import { useEffect } from 'react';
-import { Header } from '@/components/organisms/Header';
+import { useLocation } from 'react-router';
 import { Footer } from '@/components/organisms/Footer';
+import { Header } from '@/components/organisms/Header';
 import './AppLayout.scss';
 
-type AppLayoutProps = {
-	children: React.ReactNode;
-};
-
-export function AppLayout({ children }: AppLayoutProps) {
-
+export function AppLayout({ children }: { children: React.ReactNode }) {
 	const { pathname } = useLocation();
 
-	useEffect(() => {
-		window.scrollTo(0, 0);
-	}, [pathname]);
+	useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
 	return (
 		<>
 			<Header />
-			<main className="hdg-route">
-				{children}
-			</main>
+			<main className="app-main">{children}</main>
 			<Footer />
 		</>
 	);

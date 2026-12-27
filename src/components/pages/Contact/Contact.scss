@@ -8,9 +8,9 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-@use '../../../page' as *;
+@use '../../../styles/page' as *;
 
-.hdg-contact {
+.contact-page {
 	@include page(104rem);
 
 	&__hero {

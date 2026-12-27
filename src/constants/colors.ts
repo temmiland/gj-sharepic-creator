@@ -10,78 +10,86 @@
 
 import type { ColorSet, HighlightColor } from '@/types/design-tokens';
 
+export const BLACK = '#000000';
+export const WHITE = '#ffffff';
+export const LIGHT_GREEN = '#c7ff7a';
+
 export const colorSets: ColorSet[] = [
 	{
 		name: "Light Green",
-		backgroundColor: "#c7ff7a",
-		accentColor: "#000000"
+		backgroundColor: LIGHT_GREEN,
+		accentColor: BLACK
 	},
 	{
 		name: "Green",
 		backgroundColor: "#33c270",
-		accentColor: "#c7ff7a"
+		accentColor: LIGHT_GREEN
 	},
 	{
 		name: "Lavendel",
 		backgroundColor: "#9f88ff",
-		accentColor: "#c7ff7a"
+		accentColor: LIGHT_GREEN
 	},
 	{
 		name: "Pink",
 		backgroundColor: "#f28ade",
-		accentColor: "#c7ff7a"
+		accentColor: LIGHT_GREEN
 	},
 	{
 		name: "Apricot",
 		backgroundColor: "#ff8568",
-		accentColor: "#c7ff7a"
+		accentColor: LIGHT_GREEN
 	},
 	{
 		name: "Black",
-		backgroundColor: "#000000",
-		accentColor: "#ffffff"
+		backgroundColor: BLACK,
+		accentColor: WHITE
 	},
 	{
 		name: "White",
-		backgroundColor: "#ffffff",
-		accentColor: "#000000"
+		backgroundColor: WHITE,
+		accentColor: BLACK
 	},
 	{
 		name: "Gradient 1",
 		backgroundColor: "linear-gradient(45deg, #c7ff7a, #9f88ff, #f28ade, #ff8568)",
-		accentColor: "#000000"
+		accentColor: BLACK
 	},
 	{
 		name: "Gradient 2",
 		backgroundColor: "linear-gradient(45deg, #c7ff7a, #9f88ff, #f28ade)",
-		accentColor: "#000000"
+		accentColor: BLACK
 	},
 	{
 		name: "Gradient 3",
 		backgroundColor: "linear-gradient(45deg,  #9f88ff, #f28ade, #ff8568)",
-		accentColor: "#000000"
+		accentColor: BLACK
 	},
 	{
 		name: "Gradient 4",
 		backgroundColor: "linear-gradient(45deg,  #c7ff7a, #9f88ff)",
-		accentColor: "#000000"
+		accentColor: BLACK
 	},
 	{
 		name: "Gradient 5",
 		backgroundColor: "linear-gradient(45deg,  #9f88ff, #f28ade)",
-		accentColor: "#000000"
+		accentColor: BLACK
 	},
 	{
 		name: "Gradient 6",
 		backgroundColor: "linear-gradient(45deg,  #f28ade, #ff8568)",
-		accentColor: "#000000"
+		accentColor: BLACK
 	}
 ];
+
+/** Schemes with readable text on dark and on bright photos */
+export const darkColorSet = colorSets.find(({ name }) => name === 'Black')!;
+export const brightColorSet = colorSets.find(({ name }) => name === 'White')!;
 
 export const highlightColors: HighlightColor[] = [
 	{
 		name: "Light Green",
-		backgroundColor: "#c7ff7a",
+		backgroundColor: LIGHT_GREEN,
 	},
 	{
 		name: "Green",
@@ -101,10 +109,10 @@ export const highlightColors: HighlightColor[] = [
 	},
 	{
 		name: "Black",
-		backgroundColor: "#000000",
+		backgroundColor: BLACK,
 	},
 	{
 		name: "White",
-		backgroundColor: "#ffffff",
+		backgroundColor: WHITE,
 	},
 ];

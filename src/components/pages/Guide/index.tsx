@@ -12,7 +12,7 @@ import { Link } from 'react-router';
 import { Icon } from '@/components/atoms/Icon';
 import { Smiley } from '@/components/atoms/Smiley';
 import { TemplatePreview } from '@/components/organisms/TemplatePreview';
-import { sharepicTemplates } from '@/constants/gallery';
+import { sharepicTemplates } from '@/constants/templates';
 import './Guide.scss';
 
 const steps = [
@@ -24,20 +24,20 @@ const steps = [
 
 export function Guide() {
 	return (
-		<div className="hdg-guide">
+		<div className="guide-page">
 			<h1>So <span className="marker">funktioniert’s</span></h1>
-			<div className="hdg-guide__start">
+			<div className="guide-page__start">
 				<ol>
 					{steps.map(step => <li key={step.title}><h2>{step.title}</h2><p>{step.text}</p></li>)}
 				</ol>
-				<div className="hdg-guide__poster" aria-hidden="true">
+				<div className="guide-page__poster" aria-hidden="true">
 					<img className="deco" src="/stickers/zacken-lavendel.svg" alt="" />
 					<TemplatePreview template={sharepicTemplates.find(template => template.id === 'climate')!} />
 					<Smiley className="deco" />
 					<img className="deco" src="/stickers/kringel-schwarz.svg" alt="" />
 				</div>
 			</div>
-			<div className="hdg-guide__actions">
+			<div className="guide-page__actions">
 				<Link to="/sharepics" className="pill pill--dark"><Icon name="image" />Sharepic erstellen</Link>
 				<Link to="/story-overlays" className="pill"><Icon name="story" />Story-Overlay erstellen</Link>
 			</div>
@@ -45,7 +45,7 @@ export function Guide() {
 			<h2>Speichern und teilen</h2>
 			<p>Unter „Speichern“ legst du deinen Entwurf als eigene Vorlage in diesem Browser ab. „Link kopieren“ gibt ihn an andere weiter, und als Datei nimmst du ihn auf ein anderes Gerät mit. Ein hochgeladenes Hintergrundbild ist dabei nicht enthalten.</p>
 
-			<h2 className="hdg-guide__keys">Tastenkürzel<img src="/stickers/funkeln-schwarz.svg" alt="" /></h2>
+			<h2 className="guide-page__keys">Tastenkürzel<img src="/stickers/funkeln-schwarz.svg" alt="" /></h2>
 			<dl>
 				<div><dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Element um 1 px verschieben</dd></div>
 				<div><dt><kbd>Umschalt</kbd> + Pfeiltaste</dt><dd>Element um 10 px verschieben</dd></div>

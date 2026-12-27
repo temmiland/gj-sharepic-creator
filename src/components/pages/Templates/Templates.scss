@@ -8,9 +8,9 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-@use '../../../page' as *;
+@use '../../../styles/page' as *;
 
-.hdg-templates {
+.templates-page {
 	@include page(var(--page));
 
 	&__head {

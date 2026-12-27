@@ -92,3 +92,12 @@ export async function scaleImageToDataUrl(
 		img.src = url;
 	});
 }
+
+const MAX_ELEMENT_SIZE = 300;
+
+/** Prepares an image file for an image element, small enough to fit on the canvas. */
+export async function loadElementImage(file: File): Promise<{ src: string; width: number; height: number }> {
+	const { dataUrl, naturalWidth, naturalHeight } = await scaleImageToDataUrl(file, 1080, 1080);
+	const scale = Math.min(1, MAX_ELEMENT_SIZE / naturalWidth, MAX_ELEMENT_SIZE / naturalHeight);
+	return { src: dataUrl, width: Math.round(naturalWidth * scale), height: Math.round(naturalHeight * scale) };
+}

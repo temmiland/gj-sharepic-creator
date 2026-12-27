@@ -14,6 +14,28 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
+// Atomic Design: a component only uses components from lower levels, or, up to organisms, from their own.
+const levels = ['atoms', 'molecules', 'organisms', 'layouts', 'pages']
+const canUseSameLevel = ['atoms', 'molecules', 'organisms']
+
+const atomicDesign = levels.map((level, index) => ({
+	files: [`src/components/${level}/**/*.{ts,tsx}`],
+	rules: {
+		'no-restricted-imports': ['error', {
+			patterns: [
+				{
+					group: levels.slice(index + (canUseSameLevel.includes(level) ? 1 : 0)).map(name => `@/components/${name}/*`),
+					message: `${level} can only use lower levels.`,
+				},
+				...(index < 2 ? [{
+					group: ['@/context/*', '@/hooks/useSharePic', '@/services/*'],
+					message: 'Atoms and molecules get their data through props.',
+				}] : []),
+			].filter(({ group }) => group.length),
+		}],
+	},
+}))
+
 export default tseslint.config(
 	{ ignores: ['dist'] },
 	{
@@ -33,6 +55,14 @@ export default tseslint.config(
 				'warn',
 				{ allowConstantExport: true },
 			],
+		},
+	},
+	...atomicDesign,
+	{
+		// Not part of the interface, so it must not know any component
+		files: ['src/{constants,context,hooks,services,types,utils}/**/*.{ts,tsx}'],
+		rules: {
+			'no-restricted-imports': ['error', { patterns: [{ group: ['@/components/*'], message: 'Logic must not depend on components.' }] }],
 		},
 	},
 )

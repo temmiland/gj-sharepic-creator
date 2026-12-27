@@ -8,9 +8,9 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-@use '../../../page' as *;
+@use '../../../styles/page' as *;
 
-.hdg-guide {
+.guide-page {
 	@include page(104rem);
 
 	> p { max-width: 68rem; }

@@ -10,6 +10,7 @@
 
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { version } from './package.json'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -17,6 +18,9 @@ export default defineConfig({
 		host: true
 	},
 	plugins: [react()],
+	define: {
+		__APP_VERSION__: JSON.stringify(version),
+	},
 	resolve: {
 		alias: [{ find: '@', replacement: '/src' }],
 	},
@@ -24,7 +28,7 @@ export default defineConfig({
 		rollupOptions: {
 			output: {
 				manualChunks: {
-					'react-vendor': ['react', 'react-dom', 'react-router'],
+					'react-vendor': ['react', 'react-dom', 'react-dom/client', 'react-router'],
 					'screenshot': ['modern-screenshot'],
 				},
 			},

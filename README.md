@@ -72,6 +72,26 @@ bun run test:run   # single run
 bun run lint       # ESLint
 ```
 
+## 🧱 Project Structure
+
+The interface follows **Atomic Design**. A component may only use components from lower levels or, up to organisms, from its own. ESLint enforces this.
+
+| Folder | Content |
+| --- | --- |
+| `src/components/atoms` | Smallest parts such as buttons, inputs and icons |
+| `src/components/molecules` | Small combinations such as pickers and element forms, controlled through props |
+| `src/components/organisms` | Larger sections, may use the editor state and services |
+| `src/components/layouts` | Page frame, the "templates" level of Atomic Design (the word already means sharepic templates here) |
+| `src/components/pages` | One component per route |
+| `src/context` | Editor state and undo history |
+| `src/hooks` | Reusable stateful logic |
+| `src/services` | Supabase and everything built on it |
+| `src/utils` | Helpers without state |
+| `src/constants` | Colours, pictograms, stickers, photos and the template gallery |
+| `src/styles` | Global styles and shared mixins, component styles are next to their component |
+
+To add a template, describe its layout in `src/constants/templates/sharepics.ts` or `stories.ts`.
+
 ## 🌐 Live App
 
 The application is publicly available at **[gjsharepics.temmi.land](https://gjsharepics.temmi.land)**.

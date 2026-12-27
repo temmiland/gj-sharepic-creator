@@ -8,10 +8,10 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-.hdg-details {
+.accordion {
 	border-top: 1px solid var(--line);
 
-	.hdg-details-summary {
+	&__summary {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -31,8 +31,8 @@
 			transition: transform .16s;
 		}
 	}
-	&--open .hdg-details-summary::after { margin-top: .4rem; transform: rotate(225deg); }
-	.hdg-details-content { display: none; }
-	&--open .hdg-details-content { display: block; }
+	&--open &__summary::after { margin-top: .4rem; transform: rotate(225deg); }
+	&__content { display: none; }
+	&--open &__content { display: block; }
 	.field { margin-bottom: 0; }
 }

@@ -9,29 +9,25 @@
  *******************************************************************************/
 
 import { useState } from 'react';
-import { useSharePic } from '@/context/SharePicContext';
-import { Icon } from '@/components/atoms/Icon';
-import { FileInput } from '@/components/atoms/Input';
+import { FormError } from '@/components/atoms/FormError';
+import { ToolButton } from '@/components/atoms/ToolButton';
+import { FileInput } from '@/components/molecules/FileInput';
 import { TemplatePreview } from '@/components/organisms/TemplatePreview';
-import { sharepicTemplates, storyTemplates } from '@/constants/gallery';
-import { defaultTemplates } from '@/constants/default-templates';
-import { defaultStoryTemplates } from '@/constants/default-story-templates';
-import { useDefaultTemplates } from '@/hooks/useDefaultTemplates';
-import { loadCustomTemplatesFromStorage, removeCustomTemplateFromStorage, saveCustomTemplateToStorage, importTemplateFromFile, templateToState, exportTemplateAsJson } from '@/utils/template-io';
-import { copyTemplateLink } from '@/utils/template-share';
+import { getGallery, retiredTemplateIds } from '@/constants/templates';
+import { useServerTemplates } from '@/hooks/useServerTemplates';
+import { useSharePic } from '@/hooks/useSharePic';
+import { copyTemplateLink } from '@/services/share-link';
 import type { SharePicTemplate } from '@/types/template';
+import { exportTemplateAsJson, importTemplateFromFile } from '@/utils/template-file';
+import { templateToState } from '@/utils/template-state';
 import './TemplatePicker.scss';
 
-const NO_TEMPLATES: SharePicTemplate[] = [];
-
 export function TemplatePicker() {
-	const { state, dispatch, customTemplates, setCustomTemplates, canvasConfig } = useSharePic();
-	const type = canvasConfig.transparentBackground ? 'overlay' : 'sharepic';
-	const [gallery, replaced] = type === 'overlay' ? [storyTemplates, defaultStoryTemplates] : [sharepicTemplates, defaultTemplates];
-	// The server still holds the former defaults. The gallery covers them, so only additional templates are shown.
-	const served = useDefaultTemplates(type, NO_TEMPLATES);
-	const templates = [...gallery, ...served.filter(template => ![...gallery, ...replaced].some(({ id }) => id === template.id))];
-	const custom = customTemplates.filter(template => template.templateType === type);
+	const { state, dispatch, customTemplates, saveCustomTemplate, removeCustomTemplate, canvasConfig: { templateType } } = useSharePic();
+	const gallery = getGallery(templateType);
+	const knownIds = [...gallery.map(({ id }) => id), ...retiredTemplateIds];
+	const templates = [...gallery, ...useServerTemplates(templateType).filter(({ id }) => !knownIds.includes(id))];
+	const ownTemplates = customTemplates.filter(template => template.templateType === templateType);
 	const [error, setError] = useState<string | null>(null);
 	const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -40,33 +36,27 @@ export function TemplatePicker() {
 	const importFile = async (file: File) => {
 		setError(null);
 		try {
-			const template = await importTemplateFromFile(file, type);
-			saveCustomTemplateToStorage(template);
-			setCustomTemplates(loadCustomTemplatesFromStorage());
+			const template = await importTemplateFromFile(file, templateType);
+			saveCustomTemplate(template);
 			select(template);
-		} catch (err) {
-			setError(err instanceof DOMException ? 'Der Browserspeicher ist voll. Lösche eine eigene Vorlage und versuch es noch einmal.' : (err as Error).message);
+		} catch (error) {
+			setError(error instanceof DOMException ? 'Der Browserspeicher ist voll. Lösche eine eigene Vorlage und versuch es noch einmal.' : (error as Error).message);
 		}
 	};
 
 	const share = async (template: SharePicTemplate) => {
-		setError(null);
-		try {
-			await copyTemplateLink(template);
-			setCopiedId(template.id);
-			setTimeout(() => setCopiedId(null), 2000);
-		} catch (err) {
-			setError(err instanceof Error && err.message.startsWith('Ohne Server') ? err.message : 'Der Link konnte nicht kopiert werden.');
-		}
+		const error = await copyTemplateLink(template);
+		setError(error);
+		if (error) return;
+		setCopiedId(template.id);
+		setTimeout(() => setCopiedId(null), 2000);
 	};
 
-	const remove = (template: SharePicTemplate) => {
-		if (!window.confirm(`„${template.name}“ endgültig löschen?`)) return;
-		removeCustomTemplateFromStorage(template.id);
-		setCustomTemplates(loadCustomTemplatesFromStorage());
+	const remove = ({ id, name }: SharePicTemplate) => {
+		if (window.confirm(`„${name}“ endgültig löschen?`)) removeCustomTemplate(id);
 	};
 
-	const card = (template: SharePicTemplate) => (
+	const renderCard = (template: SharePicTemplate) => (
 		<button type="button" className="template-card" aria-pressed={state.templateId === template.id} onClick={() => select(template)}>
 			<TemplatePreview template={template} />
 			<span>{template.name}</span>
@@ -75,17 +65,17 @@ export function TemplatePicker() {
 
 	return (
 		<>
-			{custom.length > 0 && (
+			{ownTemplates.length > 0 && (
 				<>
 					<h2>Eigene Vorlagen</h2>
 					<ul className="template-grid">
-						{custom.map(template => (
+						{ownTemplates.map(template => (
 							<li key={template.id}>
-								{card(template)}
+								{renderCard(template)}
 								<div className="template-card__actions">
-									<button type="button" className="tool-button" aria-label={`Link zu ${template.name} kopieren`} title="Link kopieren" onClick={() => share(template)}><Icon name={copiedId === template.id ? 'check' : 'share'} size={17} /></button>
-									<button type="button" className="tool-button" aria-label={`${template.name} als Datei exportieren`} title="Als Datei exportieren" onClick={() => exportTemplateAsJson(template)}><Icon name="download" size={17} /></button>
-									<button type="button" className="tool-button tool-button--danger" aria-label={`${template.name} löschen`} title="Löschen" onClick={() => remove(template)}><Icon name="trash" size={17} /></button>
+									<ToolButton icon={copiedId === template.id ? 'check' : 'share'} iconSize={17} label={`Link zu ${template.name} kopieren`} title="Link kopieren" onClick={() => share(template)} />
+									<ToolButton icon="download" iconSize={17} label={`${template.name} als Datei exportieren`} title="Als Datei exportieren" onClick={() => exportTemplateAsJson(template)} />
+									<ToolButton icon="trash" iconSize={17} label={`${template.name} löschen`} title="Löschen" danger onClick={() => remove(template)} />
 								</div>
 							</li>
 						))}
@@ -94,12 +84,12 @@ export function TemplatePicker() {
 			)}
 			<h2>Vorlage wählen</h2>
 			<ul className="template-grid">
-				{templates.map(template => <li key={template.id}>{card(template)}</li>)}
+				{templates.map(template => <li key={template.id}>{renderCard(template)}</li>)}
 			</ul>
 			<h2>Vorlage importieren</h2>
 			<p className="hint">Du hast eine Vorlage als JSON-Datei bekommen? Öffne sie hier.</p>
 			<FileInput accept=".json,application/json" onFile={importFile}>Datei auswählen</FileInput>
-			{error && <p className="form-error template-error" role="alert">{error}</p>}
+			<FormError>{error}</FormError>
 		</>
 	);
 }

@@ -9,7 +9,8 @@
  *******************************************************************************/
 
 import { describe, expect, it } from 'vitest';
-import { sharepicTemplates, storyTemplates } from '@/constants/gallery';
+import { colorSets, highlightColors } from '@/constants/colors';
+import { retiredTemplateIds, sharepicTemplates, storyTemplates } from '@/constants/templates';
 import { pictograms } from '@/constants/pictograms';
 import { photos } from '@/constants/photos';
 import { stickers } from '@/constants/stickers';
@@ -35,5 +36,18 @@ describe('Gallery', () => {
 	it('only references existing pictograms', () => {
 		const names = templates.flatMap(({ elements }) => elements.flatMap(element => element.type === 'pictogram' ? element.pictogramName : []));
 		expect(names.filter(name => !pictograms.some(pictogram => pictogram.name === name))).toEqual([]);
+	});
+
+	it('only references existing colours', () => {
+		expect(templates.filter(({ canvas }) => !colorSets.some(({ name }) => name === canvas.colorSetName) || !highlightColors.some(({ name }) => name === canvas.highlightColorName))).toEqual([]);
+	});
+
+	it('matches the canvas of its format', () => {
+		expect(new Set(sharepicTemplates.map(({ templateType, canvas }) => `${templateType} ${canvas.width}×${canvas.height}`))).toEqual(new Set(['sharepic 360×450']));
+		expect(new Set(storyTemplates.map(({ templateType, canvas }) => `${templateType} ${canvas.width}×${canvas.height}`))).toEqual(new Set(['overlay 360×640']));
+	});
+
+	it('does not contain retired templates', () => {
+		expect(templates.filter(({ id }) => retiredTemplateIds.includes(id))).toEqual([]);
 	});
 });

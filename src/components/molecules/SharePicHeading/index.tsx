@@ -8,55 +8,33 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
+import { HeadingLine } from '@/components/atoms/HeadingLine';
+import { BLACK, WHITE } from '@/constants/colors';
 import type { ColorSet, HighlightColor } from '@/types/design-tokens';
-import { colorSets } from '@/constants/colors';
-import { H1 } from '@/components/atoms/H1';
+import type { HeadingElement } from '@/types/template';
+import { getTextColor } from '@/utils/colors';
 import { parseHeadingLine } from '@/utils/heading-segments';
-import "./SharePicHeading.scss";
 
 type SharePicHeadingProps = {
-	multiLineText: string[];
+	element: HeadingElement;
 	colorSet: ColorSet;
 	highlightColor: HighlightColor;
-	fontSize: number;
-	plain?: boolean;
-	lineGap?: number;
 };
 
-function getColors(colorSet: ColorSet, highlightColor: HighlightColor) {
-	const baseFontColor = colorSet.name === 'White'
-		? colorSets.find(cS => cS.name === 'White')?.backgroundColor ?? '#ffffff'
-		: colorSets.find(cS => cS.name === 'Black')?.backgroundColor ?? '#000000';
+export function SharePicHeading({ element: { content, fontSize, plain, lineGap = 0 }, colorSet, highlightColor }: SharePicHeadingProps) {
+	// The box contrasts with the canvas, on white it is black
+	const box = colorSet.backgroundColor === WHITE ? BLACK : WHITE;
+	const normal = plain
+		? { color: getTextColor(colorSet.backgroundColor), background: 'none' }
+		: { color: getTextColor(box), background: box };
+	const highlight = { color: getTextColor(highlightColor.backgroundColor), background: highlightColor.backgroundColor };
 
-	const baseBg = colorSet.name === 'White'
-		? colorSets.find(cS => cS.name === 'Black')?.backgroundColor ?? '#000000'
-		: colorSets.find(cS => cS.name === 'White')?.backgroundColor ?? '#ffffff';
-
-	const highlightFontColor = highlightColor.name === 'Black'
-		? colorSets.find(cS => cS.name === 'White')?.backgroundColor ?? '#ffffff'
-		: colorSets.find(cS => cS.name === 'Black')?.backgroundColor ?? '#000000';
-
-	return { baseFontColor, baseBg, highlightFontColor };
-}
-
-export function SharePicHeading({ multiLineText, colorSet, highlightColor, fontSize, plain = false, lineGap = 0 }: SharePicHeadingProps) {
-	const { baseFontColor, baseBg, highlightFontColor } = getColors(colorSet, highlightColor);
-	const plainColor = colorSet.name === 'Black' ? '#ffffff' : '#000000';
-
-	return (
-		<div className="heading">
-			{multiLineText.map(parseHeadingLine).filter(segments => segments.length).map((segments, index) => (
-				<H1
-					key={index}
-					fontSize={fontSize}
-					gap={index ? lineGap : 0}
-					segments={segments.map(({ text, highlighted }) => ({
-						text,
-						color: highlighted ? highlightFontColor : plain ? plainColor : baseFontColor,
-						background: highlighted ? highlightColor.backgroundColor : plain ? 'none' : baseBg,
-					}))}
-				/>
-			))}
-		</div>
-	);
+	return content.map(parseHeadingLine).filter(segments => segments.length).map((segments, index) => (
+		<HeadingLine
+			key={index}
+			fontSize={fontSize}
+			gap={index ? lineGap : 0}
+			segments={segments.map(({ text, highlighted }) => ({ text, ...(highlighted ? highlight : normal) }))}
+		/>
+	));
 }

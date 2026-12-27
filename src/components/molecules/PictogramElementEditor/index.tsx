@@ -8,27 +8,16 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import { useSharePic } from '@/context/SharePicContext';
-import { RangeInput } from '@/components/atoms/Input';
+import { RangeInput } from '@/components/atoms/RangeInput';
+import { ImagePicker } from '@/components/molecules/ImagePicker';
 import { pictograms } from '@/constants/pictograms';
-import type { PictogramElement } from '@/types/template';
-import './PictogramElementEditor.scss';
+import type { ElementEditorProps, PictogramElement } from '@/types/template';
 
-export function PictogramElementEditor({ element }: { element: PictogramElement }) {
-	const { dispatch } = useSharePic();
-	const update = (changes: Partial<PictogramElement>) => dispatch({ type: 'UPDATE_ELEMENT', payload: { id: element.id, changes } });
-
+export function PictogramElementEditor({ element: { pictogramName, size }, onChange }: ElementEditorProps<PictogramElement>) {
 	return (
 		<>
-			<div className="pictogram-picker" role="radiogroup" aria-label="Piktogramm">
-				{pictograms.map(({ name, path }) => (
-					<label key={name} title={name}>
-						<input type="radio" name={`pictogram-${element.id}`} checked={element.pictogramName === name} onChange={() => update({ pictogramName: name })} aria-label={name} />
-						<img src={path} alt="" loading="lazy" />
-					</label>
-				))}
-			</div>
-			<RangeInput label="Größe" min={2} max={36} step={.5} value={element.size} display={`${Math.round(element.size * 10)} px`} onChange={size => update({ size })} />
+			<ImagePicker label="Piktogramm" options={pictograms} isSelected={({ name }) => name === pictogramName} onSelect={({ name }) => onChange({ pictogramName: name })} />
+			<RangeInput label="Größe" min={2} max={36} step={.5} value={size} display={`${Math.round(size * 10)} px`} onChange={size => onChange({ size })} />
 		</>
 	);
 }

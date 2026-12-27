@@ -8,16 +8,9 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import { useSharePic } from '@/context/SharePicContext';
-import { RangeInput } from '@/components/atoms/Input';
-import type { ArrowElement } from '@/types/template';
+import { RangeInput } from '@/components/atoms/RangeInput';
+import type { ArrowElement, ElementEditorProps } from '@/types/template';
 
-export function ArrowElementEditor({ element }: { element: ArrowElement }) {
-	const { dispatch } = useSharePic();
-	return (
-		<RangeInput
-			label="Größe" min={20} max={160} value={element.size} display={`${element.size} px`}
-			onChange={size => dispatch({ type: 'UPDATE_ELEMENT', payload: { id: element.id, changes: { size } } })}
-		/>
-	);
+export function ArrowElementEditor({ element: { size }, onChange }: ElementEditorProps<ArrowElement>) {
+	return <RangeInput label="Größe" min={20} max={160} value={size} display={`${size} px`} onChange={size => onChange({ size })} />;
 }

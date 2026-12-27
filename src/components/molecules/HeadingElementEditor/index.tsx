@@ -8,27 +8,37 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import { useSharePic } from '@/context/SharePicContext';
-import { RangeInput } from '@/components/atoms/Input';
-import { EditorHeading } from '@/components/molecules/EditorHeading';
-import type { HeadingElement } from '@/types/template';
+import { RangeInput } from '@/components/atoms/RangeInput';
+import { WysiwygEditor, type FormatAction } from '@/components/molecules/WysiwygEditor';
+import type { ElementEditorProps, HeadingElement } from '@/types/template';
 
-export function HeadingElementEditor({ element }: { element: HeadingElement }) {
-	const { dispatch } = useSharePic();
-	const update = (changes: Partial<HeadingElement>) => dispatch({ type: 'UPDATE_ELEMENT', payload: { id: element.id, changes } });
+const MAX_LINES = 5;
 
+const actions: FormatAction[] = [
+	{ label: 'Zeile hervorheben', icon: <mark>Zeile</mark>, marker: '*', lineLevel: true },
+	{ label: 'Auswahl hervorheben', icon: <span><mark>Aus</mark>wahl</span>, marker: '#' },
+];
+
+export function HeadingElementEditor({ element, onChange }: ElementEditorProps<HeadingElement>) {
+	const { content, plain, fontSize, lineGap = 0 } = element;
 	return (
 		<>
-			<EditorHeading
-				value={element.content.join('\n')}
-				onChange={value => update({ content: value.split(/\r?\n/).slice(0, 5) })}
+			<WysiwygEditor
+				label="Überschrift"
+				value={content.join('\n')}
+				onChange={value => onChange({ content: value.split(/\r?\n/).slice(0, MAX_LINES) })}
+				actions={actions}
+				rows={4}
+				maxLength={100}
+				placeholder="Deine Überschrift"
+				hint={`Bis zu ${MAX_LINES} Zeilen. Zeilen mit * am Anfang werden hervorgehoben.`}
 			/>
 			<label className="check">
-				<input type="checkbox" checked={!element.plain} onChange={event => update({ plain: !event.target.checked })} />
+				<input type="checkbox" checked={!plain} onChange={event => onChange({ plain: !event.target.checked })} />
 				Kasten hinter dem Text
 			</label>
-			<RangeInput label="Schriftgröße" min={1} max={16} step={.05} value={element.fontSize} display={`${Math.round(element.fontSize * 10)} px`} onChange={fontSize => update({ fontSize })} />
-			<RangeInput label="Zeilenabstand" min={-16} max={32} value={element.lineGap ?? 0} display={`${element.lineGap ?? 0} px`} onChange={lineGap => update({ lineGap })} />
+			<RangeInput label="Schriftgröße" min={1} max={16} step={.05} value={fontSize} display={`${Math.round(fontSize * 10)} px`} onChange={fontSize => onChange({ fontSize })} />
+			<RangeInput label="Zeilenabstand" min={-16} max={32} value={lineGap} display={`${lineGap} px`} onChange={lineGap => onChange({ lineGap })} />
 		</>
 	);
 }

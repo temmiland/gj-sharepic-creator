@@ -18,8 +18,8 @@ export function RouteError() {
 
 	return (
 		<AppLayout>
-			<div className="hdg-error" role="alert">
-				<p className="hdg-error__art" aria-hidden="true">
+			<div className="error-page" role="alert">
+				<p className="error-page__art" aria-hidden="true">
 					<img src="/stickers/zacken-lavendel.svg" alt="" />
 					<img src="/stickers/megafon-pink.svg" alt="" />
 				</p>

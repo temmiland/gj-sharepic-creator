@@ -8,14 +8,15 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import { useRef, useCallback, useId } from 'react';
-import { toggleMarker } from '@/utils/toggle-marker';
+import { useId, useRef } from 'react';
+import { toggleLineMarker, toggleMarker } from '@/utils/toggle-marker';
 import './WysiwygEditor.scss';
 
 export type FormatAction = {
 	label: string;
 	icon: React.ReactNode;
 	marker: string;
+	/** Marks the whole line at its start instead of the selection */
 	lineLevel?: boolean;
 };
 
@@ -34,50 +35,17 @@ export function WysiwygEditor({ label, hint, value, onChange, actions, rows, max
 	const id = useId();
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-	const applyFormat = useCallback((action: FormatAction) => {
-		const textarea = textareaRef.current;
-		if (!textarea) return;
-
-		const start = textarea.selectionStart;
-		const end = textarea.selectionEnd;
-
-		if (action.lineLevel) {
-			const lines = value.split('\n');
-			let charCount = 0;
-			let lineIndex = 0;
-
-			for (let i = 0; i < lines.length; i++) {
-				if (charCount + lines[i].length >= start) {
-					lineIndex = i;
-					break;
-				}
-				charCount += lines[i].length + 1;
-			}
-
-			const line = lines[lineIndex];
-			const prefix = action.marker;
-
-			if (line.startsWith(prefix)) {
-				lines[lineIndex] = line.substring(prefix.length);
-			} else {
-				lines[lineIndex] = prefix + line;
-			}
-
-			onChange(lines.join('\n'));
-
-			requestAnimationFrame(() => {
-				textarea.focus();
-			});
-		} else {
-			const next = toggleMarker(value, start, end, action.marker);
-			onChange(next.value);
-
-			requestAnimationFrame(() => {
-				textarea.focus();
-				textarea.setSelectionRange(next.start, next.end);
-			});
-		}
-	}, [value, onChange]);
+	const applyFormat = ({ marker, lineLevel }: FormatAction) => {
+		const textarea = textareaRef.current!;
+		const toggle = lineLevel ? toggleLineMarker : toggleMarker;
+		const next = toggle(value, textarea.selectionStart, textarea.selectionEnd, marker);
+		onChange(next.value);
+		// The textarea gets the new text with the next render
+		requestAnimationFrame(() => {
+			textarea.focus();
+			textarea.setSelectionRange(next.start, next.end);
+		});
+	};
 
 	return (
 		<div className="wysiwyg-editor">

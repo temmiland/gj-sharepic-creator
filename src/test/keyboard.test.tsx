@@ -10,7 +10,9 @@
 
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import { SharePicProvider, useSharePic } from '@/context/SharePicContext';
+import { sharepicTemplates } from '@/constants/templates';
+import { SharePicProvider } from '@/context/SharePicProvider';
+import { useSharePic } from '@/hooks/useSharePic';
 
 // Minimal consumer that exposes position of the first element and lets tests
 // select it and fire keyboard events.
@@ -38,7 +40,7 @@ function TestConsumer() {
 
 function renderWithProvider() {
 	render(
-		<SharePicProvider>
+		<SharePicProvider initialTemplate={sharepicTemplates[0]}>
 			<TestConsumer />
 		</SharePicProvider>
 	);

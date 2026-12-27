@@ -15,7 +15,7 @@ export function Footer() {
 	return (
 		<footer className="site-footer">
 			<div className="site-width">
-				<span>Mit ♥ von <a target="_blank" rel="noopener noreferrer" href="https://temmi.land">Temmi Pietsch</a> · v2.0.0</span>
+				<span>Mit ♥ von <a target="_blank" rel="noopener noreferrer" href="https://temmi.land">Temmi Pietsch</a> · v{__APP_VERSION__}</span>
 				<a target="_blank" rel="noopener noreferrer" href="https://github.com/temmiland/gj-sharepic-creator">GitHub</a>
 				<a href="/source-code.zip" download="gj-sharepic-creator-source.zip">Quellcode</a>
 				<Link to="/kontakt">Kontakt</Link>
