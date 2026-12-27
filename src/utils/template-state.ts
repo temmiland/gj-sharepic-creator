@@ -14,17 +14,17 @@ import { colorSets, highlightColors } from '@/constants/colors';
 import type { SharePicState } from '@/types/sharepic-state';
 import type { SharePicTemplate } from '@/types/template';
 
-export function templateToState({ id, name, canvas, elements }: SharePicTemplate): SharePicState {
+export function templateToState({ id, name, version, canvas, elements }: SharePicTemplate): SharePicState {
 	return {
 		templateId: id,
 		templateName: name,
 		colorSet: colorSets.find(color => color.name === canvas.colorSetName) ?? colorSets[0],
 		highlightColor: highlightColors.find(color => color.name === canvas.highlightColorName) ?? highlightColors[0],
 		backgroundImage: canvas.backgroundImage,
-		backgroundImageUploaded: false,
+		backgroundImageUploaded: !!canvas.backgroundImage?.startsWith('data:'),
 		backgroundPosition: backgroundPositions.find(position => position.value === canvas.backgroundPositionValue) ?? backgroundPositions[0],
 		// Old templates store the blur in rem (up to 2) instead of px
-		backgroundBlur: canvas.backgroundBlur > 0 && canvas.backgroundBlur <= 2 ? Math.round(canvas.backgroundBlur * 16) : canvas.backgroundBlur,
+		backgroundBlur: version === 1 && canvas.backgroundBlur > 0 && canvas.backgroundBlur <= 2 ? Math.round(canvas.backgroundBlur * 16) : canvas.backgroundBlur,
 		backgroundBrightness: canvas.backgroundBrightness,
 		elements: structuredClone(elements),
 		selectedElementId: null,
@@ -35,14 +35,14 @@ export function stateToTemplate(state: SharePicState, { width, height, templateT
 	return {
 		id: state.templateId,
 		name: state.templateName,
-		version: 1,
+		version: 2,
 		templateType,
 		canvas: {
 			width,
 			height,
 			colorSetName: state.colorSet.name,
 			highlightColorName: state.highlightColor.name,
-			backgroundImage: state.backgroundImageUploaded ? null : state.backgroundImage,
+			backgroundImage: state.backgroundImage,
 			backgroundPositionValue: state.backgroundPosition.value,
 			backgroundBlur: state.backgroundBlur,
 			backgroundBrightness: state.backgroundBrightness,

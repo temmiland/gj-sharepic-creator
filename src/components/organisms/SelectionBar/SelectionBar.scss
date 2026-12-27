@@ -27,3 +27,6 @@
 	}
 	@media (max-width: 880px) and (max-aspect-ratio: 1/1), (max-width: 560px) { height: 5.8rem; }
 }
+@container stage (max-width: 350px) {
+	.selection-bar__actions { padding-inline: .6rem; strong { display: none; } }
+}

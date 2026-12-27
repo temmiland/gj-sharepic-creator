@@ -61,7 +61,7 @@ describe('stateToTemplate', () => {
 
 		expect(result.id).toBe(original.id);
 		expect(result.name).toBe(original.name);
-		expect(result.version).toBe(1);
+		expect(result.version).toBe(2);
 		expect(result.canvas.colorSetName).toBe(original.canvas.colorSetName);
 		expect(result.canvas.highlightColorName).toBe(original.canvas.highlightColorName);
 		expect(result.canvas.backgroundBlur).toBe(original.canvas.backgroundBlur);
@@ -77,7 +77,7 @@ describe('stateToTemplate', () => {
 		expect(template.canvas.height).toBe(450);
 	});
 
-	it('strips uploaded background images (not persisted)', () => {
+	it('keeps uploaded backgrounds in local copies and files', () => {
 		const state = {
 			...templateToState(sharepicTemplates[0]),
 			backgroundImage: 'data:image/png;base64,abc',
@@ -85,7 +85,8 @@ describe('stateToTemplate', () => {
 		};
 		const template = stateToTemplate(state);
 
-		expect(template.canvas.backgroundImage).toBeNull();
+		expect(template.canvas.backgroundImage).toBe(state.backgroundImage);
+		expect(templateToState(template).backgroundImageUploaded).toBe(true);
 	});
 
 	it('preserves non-uploaded background images', () => {
@@ -100,6 +101,10 @@ describe('stateToTemplate', () => {
 });
 
 describe('templateToState blur migration', () => {
+	it.each([.5, 1, 1.5, 2])('round-trips %s px without a second migration', backgroundBlur => {
+		const state = { ...templateToState(withPhoto), backgroundBlur };
+		expect(templateToState(stateToTemplate(state)).backgroundBlur).toBe(backgroundBlur);
+	});
 	it('migrates old rem-based blur (≤ 2) to px by multiplying by 16', () => {
 		const template = { ...sharepicTemplates[0], canvas: { ...sharepicTemplates[0].canvas, backgroundBlur: 1 } };
 		const state = templateToState(template);

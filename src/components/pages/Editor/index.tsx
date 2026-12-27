@@ -9,7 +9,8 @@
  *******************************************************************************/
 
 import { useMemo } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
+import { readDraft } from '@/hooks/useEditorDraft';
 import { EditorWorkspace } from '@/components/organisms/EditorWorkspace';
 import { getCanvasConfig } from '@/constants/canvas';
 import { getGallery } from '@/constants/templates';
@@ -21,14 +22,18 @@ import { loadCustomTemplates } from '@/utils/template-storage';
 export function Editor({ type }: { type: TemplateType }) {
 	const [params] = useSearchParams();
 	const templateId = params.get('vorlage');
+	const { key } = useLocation();
+	const draftKey = `gj-draft:${type}:${key}:${templateId ?? ''}`;
+	const shared = params.has('id') || params.has('t');
+	const draft = useMemo(() => shared ? null : readDraft(draftKey, type, !templateId), [draftKey, shared, type, templateId]);
 	const linkedTemplate = useMemo(
 		() => [...getGallery(type), ...loadCustomTemplates()].find(template => template.id === templateId && template.templateType === type),
 		[type, templateId],
 	);
 
 	return (
-		<SharePicProvider key={`${type}-${templateId}`} canvasConfig={getCanvasConfig(type)} initialTemplate={linkedTemplate ?? getGallery(type)[0]}>
-			<EditorWorkspace startTab={linkedTemplate ? 'content' : 'templates'} />
+		<SharePicProvider key={draftKey} canvasConfig={getCanvasConfig(type)} initialTemplate={draft ?? linkedTemplate ?? getGallery(type)[0]}>
+			<EditorWorkspace draftKey={draftKey} restored={!!draft} startTab={draft || linkedTemplate ? 'content' : 'templates'} />
 		</SharePicProvider>
 	);
 }

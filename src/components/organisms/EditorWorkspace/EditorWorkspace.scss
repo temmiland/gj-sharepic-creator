@@ -11,9 +11,14 @@
 .editor {
 	--header: 8.7rem;
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) clamp(36rem, 34vw, 46rem);
+	grid-template-columns: minmax(0, 1fr) clamp(min(36rem, 52vw), 34vw, 46rem);
 	height: calc(100dvh - var(--header));
-	min-height: 48rem;
+	min-height: 26rem;
+	&__tools:not([hidden]) { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+	.panel { flex: 1; }
+	&__grip { display: none; }
+	.draft-error { margin: 0 1rem; text-align: center; color: var(--error); font-size: 1.35rem; }
+	.draft-status { color: #32613b; font-size: 1.4rem; }
 
 	&__stage {
 		position: relative;
@@ -21,18 +26,35 @@
 		flex-direction: column;
 		min-width: 0;
 		min-height: 0;
-		background: #ecebe2;
+		container: stage / inline-size;
+		background: radial-gradient(#14171119 .8px, transparent .9px) center / 16px 16px #eeede6;
 	}
 	&__area {
 		position: relative;
 		flex: 1;
 		min-height: 0;
-		display: grid;
-		place-items: center;
+	}
+	&__viewport {
+		position: absolute;
+		inset: 0;
+		overflow: auto;
+		display: flex;
+		overscroll-behavior: contain;
+	}
+	&__bottom { display: flex; align-items: center; justify-content: space-between; padding-inline: 1.6rem; gap: .6rem; }
+	.selection-bar { padding: 0; }
+	&__zoom {
+		display: flex; align-items: center; flex: none;
+		background: white; border-radius: 3rem; padding: .3rem; box-shadow: 0 0 0 1px #1417111a;
+		button { font-size: 2rem; min-width: 4rem; height: 4rem; border-radius: 2rem; }
+		button:nth-child(2) { font-size: 1.35rem; font-weight: 700; min-width: 5rem; }
+		button:hover:not(:disabled) { background: var(--lime); }
 	}
 	/* Measured separately, because the zoomed canvas must not influence its own size */
 	&__measure { position: absolute; inset: 1.2rem 2.4rem; pointer-events: none; }
 	&__canvas {
+		margin: auto;
+		flex: none;
 		overflow: hidden;
 		box-shadow: 0 0 0 1px #1417111a, 0 14px 30px -14px #2c201f59;
 	}
@@ -61,14 +83,59 @@
 	&__export { position: fixed; top: 0; left: -10000px; pointer-events: none; }
 }
 
-@media (max-width: 880px) {
-	.editor { --header: 7.3rem; }
+@media (max-width: 880px), (max-height: 550px) {
+	.editor { --header: 5.3rem; }
+	#root:has(.editor) .site-header__inner { height: 5.2rem; }
+	#root:has(.editor) .brand__logo { font-size: 1.55rem; }
+}
+@media (max-height: 550px) {
+	.editor__measure { inset: .4rem; }
+	.editor .selection-bar { height: 5.4rem; }
+	.editor .editor-toolbar { padding-block: .3rem; }
 }
 @media (max-width: 880px) and (max-aspect-ratio: 1/1), (max-width: 560px) {
 	.editor {
-		grid-template: minmax(0, 54fr) minmax(0, 46fr) / minmax(0, 1fr);
-		min-height: 58rem;
+		grid-template: clamp(20rem, var(--split), 100% - 15rem) minmax(0, 1fr) / minmax(0, 1fr);
+		min-height: 39rem;
+		&__grip {
+			display: grid;
+			place-items: center;
+			flex: none;
+			height: 2rem;
+			background: #fffefa;
+			border-top: 1px solid var(--line);
+			cursor: ns-resize;
+			touch-action: none;
+			&::before { content: ''; width: 4.4rem; height: .45rem; background: #b7b9b0; border-radius: 1rem; }
+		}
+		.panel { border: 0; }
 		&__measure { inset: .4rem 1.6rem; }
 		&__notice { bottom: 6.4rem; }
 	}
+}
+.editor.editor--collapsed { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+@media (max-width: 1024px), (pointer: coarse) {
+	.editor .panel :is(input, textarea, select) { font-size: 16px; }
+	.editor.editor--typing {
+		position: fixed;
+		inset: var(--keyboard-top) 0 auto;
+		z-index: 40;
+		height: var(--keyboard-height);
+		min-height: 0;
+		.editor-toolbar, .editor__bottom, .editor__grip, .panel__tabs, .editor__notice { display: none; }
+		.editor__measure { inset: .4rem; }
+		.panel textarea { max-height: calc(var(--keyboard-height) * .5); }
+		@media (max-width: 600px), (max-width: 880px) and (max-aspect-ratio: 1/1) { grid-template: 32% minmax(0, 1fr) / minmax(0, 1fr); }
+	}
+}
+@container stage (max-width: 525px) {
+	.editor__bottom { padding-inline: .8rem; }
+	.editor__bottom .selection-bar__actions { padding-inline: .3rem; strong { display: none; } }
+	.editor__bottom .tool-button { width: 3.8rem; height: 3.8rem; }
+	.editor__bottom .selection-bar p { font-size: 1.3rem; text-align: left; }
+}
+@container stage (max-width: 335px) {
+	.editor__bottom { padding-inline: .4rem; gap: .3rem; }
+	.editor__bottom .tool-button, .editor__zoom button { min-width: 0; width: 3.2rem; }
+	.editor__zoom button:nth-child(2) { min-width: 4.3rem; font-size: 1.2rem; }
 }

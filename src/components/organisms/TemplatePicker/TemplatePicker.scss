@@ -17,6 +17,20 @@
 	list-style: none;
 }
 .template-card {
+	position: relative;
+	&[aria-pressed='true']::after {
+		content: '✓';
+		position: absolute;
+		top: .5rem;
+		right: .5rem;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 50%;
+		background: var(--ink);
+		color: white;
+		font: 700 1.6rem/2.5rem system-ui;
+		text-align: center;
+	}
 	display: block;
 	width: 100%;
 	text-align: left;

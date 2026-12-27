@@ -25,12 +25,14 @@ const tabs = [
 
 export type EditorTab = typeof tabs[number]['id'];
 
-export function EditorPanel({ tab, onTabChange }: { tab: EditorTab; onTabChange: (tab: EditorTab) => void }) {
+export function EditorPanel({ tab, onTabChange, draftSaved }: { tab: EditorTab; onTabChange: (tab: EditorTab) => void; draftSaved: boolean }) {
 	const panel = useRef<HTMLDivElement>(null);
 	const current = tabs.findIndex(({ id }) => id === tab);
 	const { Content } = tabs[current];
 
-	useEffect(() => { panel.current!.scrollTop = 0; }, [tab]);
+	useEffect(() => {
+		if (!panel.current!.querySelector('.element-editor--selected')) panel.current!.scrollTop = 0;
+	}, [tab]);
 
 	const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
 		const target = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: tabs.length - 1 }[event.key];
@@ -58,6 +60,7 @@ export function EditorPanel({ tab, onTabChange }: { tab: EditorTab; onTabChange:
 			</div>
 			<div className="panel__content" ref={panel} role="tabpanel" id="editor-panel" aria-labelledby={`tab-${tab}`}>
 				<Content />
+				{tab === 'save' && draftSaved && <p className="draft-status"><Icon name="check" size={16} /> Entwurf in diesem Browser gesichert</p>}
 			</div>
 		</div>
 	);

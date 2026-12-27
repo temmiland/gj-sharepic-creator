@@ -72,6 +72,8 @@ bun run test:run   # single run
 bun run lint       # ESLint
 ```
 
+The normal suite exercises the Supabase client with simulated HTTP responses. To run against a disposable local Supabase stack, set `VITE_SUPABASE_URL` (loopback only) and `VITE_SUPABASE_ANON_KEY`, then run `VITE_GJ_LOCAL_INTEGRATION=1 npm run test:run -- src/test/supabase.test.ts`. Apply the template tables and anonymous policies first and create a public `images` bucket with anonymous insert permission. The live test creates shared designs, a test image and review submissions; keep notification triggers disconnected and discard the test stack afterwards.
+
 ## 🧱 Project Structure
 
 The interface follows **Atomic Design**. A component may only use components from lower levels or, up to organisms, from its own. ESLint enforces this.

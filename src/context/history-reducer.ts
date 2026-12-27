@@ -54,6 +54,7 @@ export function historyReducer(history: History, action: HistoryAction): History
 	}
 
 	const next = sharePicReducer(present, action);
+	if (next === present) return history;
 	if (action.type === 'LOAD_TEMPLATE') return createHistory(next);
 	if (action.type === 'SELECT_ELEMENT') return { ...history, present: next, changeKey: null };
 

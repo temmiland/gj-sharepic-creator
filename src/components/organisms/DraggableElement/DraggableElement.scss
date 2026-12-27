@@ -15,6 +15,18 @@
 	&:active { cursor: grabbing; }
 	&--selected { outline: 2px dashed; outline-offset: 4px; }
 }
+.sharepic-canvas:has(.template-element) {
+	&::before, &::after {
+		content: '';
+		position: absolute;
+		z-index: 1000001;
+		pointer-events: none;
+		background: #eb1471;
+		box-shadow: 0 0 0 1px #fffb;
+	}
+	&::before { top: 0; bottom: 0; left: calc(var(--guide-x, -20px) - 1px); width: 2px; }
+	&::after { left: 0; right: 0; top: calc(var(--guide-y, -20px) - 1px); height: 2px; }
+}
 .element-handle {
 	position: absolute;
 	bottom: -1px;

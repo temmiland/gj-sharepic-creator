@@ -43,7 +43,10 @@ export function Guide() {
 			</div>
 
 			<h2>Speichern und teilen</h2>
-			<p>Unter „Speichern“ legst du deinen Entwurf als eigene Vorlage in diesem Browser ab. „Link kopieren“ gibt ihn an andere weiter, und als Datei nimmst du ihn auf ein anderes Gerät mit. Ein hochgeladenes Hintergrundbild ist dabei nicht enthalten.</p>
+			<p>Der Editor merkt sich in diesem Browser den letzten Entwurf je Format, auch nach dem Schließen des Tabs. Öffne „Sharepic erstellen“ oder „Story-Overlay erstellen“, um weiterzumachen. Ein Vorlagenlink öffnet stattdessen die verlinkte Vorlage.</p>
+			<p>Unter „Speichern“ legst du weitere Versionen als eigene Vorlagen ab oder exportierst eine Datei inklusive eigener Bilder. Beim Teilen per Link werden eigene Bilder erst nach deiner Bestätigung hochgeladen. Ohne Server kannst du sie per Datei weitergeben.</p>
+			<h2>Ebenen und Ausrichtung</h2>
+			<p>Unter „Inhalt“ liegt die oberste Ebene vorne. Ziehe am Griff oder nutze die Pfeile im geöffneten Element. Dort kannst du es auch duplizieren. Das Schloss schützt vor versehentlichen Änderungen. Beim Verschieben rastet das Element an den Rändern und in der Mitte ein. Halte Alt gedrückt, um es frei zu bewegen. Tippe auf die Prozentzahl, um das Bild wieder einzupassen.</p>
 
 			<h2 className="guide-page__keys">Tastenkürzel<img src="/stickers/funkeln-schwarz.svg" alt="" /></h2>
 			<dl>

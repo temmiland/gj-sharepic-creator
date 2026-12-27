@@ -9,6 +9,7 @@
  *******************************************************************************/
 
 .panel {
+	container: tools / inline-size;
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
@@ -60,4 +61,8 @@
 		&__tabs { padding: .6rem 1rem; button { padding-block: .6rem .5rem; } }
 		&__content { padding: 1.8rem 1.8rem 3rem; }
 	}
+}
+@container tools (max-width: 355px) {
+	.panel__tabs { padding: .5rem; gap: .2rem; button { font-size: 1.2rem; padding-inline: .2rem; } }
+	.panel__content { padding: 1.4rem; }
 }

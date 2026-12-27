@@ -18,6 +18,8 @@ export interface TemplateElementBase {
 	x: number;
 	y: number;
 	visible: boolean;
+	locked?: boolean;
+	layer?: number;
 }
 
 export interface HeadingElement extends TemplateElementBase {

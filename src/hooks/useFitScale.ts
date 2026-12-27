@@ -17,7 +17,7 @@ export function useFitScale(width: number, height: number) {
 
 	useEffect(() => {
 		const observer = new ResizeObserver(([{ contentRect }]) => {
-			setScale(Math.max(.2, Math.min(2, contentRect.width / width, contentRect.height / height)));
+			setScale(Math.max(.05, Math.min(2, contentRect.width / width, contentRect.height / height)));
 		});
 		observer.observe(area.current!);
 		return () => observer.disconnect();

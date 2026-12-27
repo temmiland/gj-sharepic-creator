@@ -17,6 +17,8 @@ import { createHistory, historyReducer } from '@/context/history-reducer';
 import type { SharePicState } from '@/types/sharepic-state';
 import { templateToState } from '@/utils/template-state';
 import { generateUUID } from '@/utils/uuid';
+import { frontToBack } from '@/utils/element-style';
+import { snapAxis } from '@/utils/snap';
 import type { TemplateElement } from '@/types/template';
 
 const baseState: SharePicState = templateToState(sharepicTemplates[0]);
@@ -152,6 +154,28 @@ describe('historyReducer', () => {
 	const [first, second] = baseState.elements;
 	const move = (id: string, x: number): SharePicAction => ({ type: 'UPDATE_ELEMENT', payload: { id, changes: { x } } });
 	const run = (...actions: Parameters<typeof historyReducer>[1][]) => actions.reduce(historyReducer, createHistory(baseState));
+
+	it('moves across element types and restores the original stack on undo', () => {
+		const ordered = frontToBack(baseState.elements);
+		const last = ordered[ordered.length - 1];
+		const history = run({ type: 'MOVE_LAYER', payload: { id: last.id, target: ordered[0].id } });
+		expect(frontToBack(history.present.elements).map(element => element.id)).toEqual([last.id, ...ordered.slice(0, -1).map(element => element.id)]);
+		expect(historyReducer(history, { type: 'UNDO' }).present).toBe(baseState);
+	});
+
+	it('ignores edits, reordering and removal while locked', () => {
+		const locked = run({ type: 'TOGGLE_LOCK', payload: first.id });
+		expect(historyReducer(locked, move(first.id, 100))).toBe(locked);
+		expect(historyReducer(locked, { type: 'MOVE_LAYER', payload: { id: first.id, target: second.id } })).toBe(locked);
+		expect(historyReducer(locked, { type: 'REMOVE_ELEMENT', payload: first.id })).toBe(locked);
+	});
+
+	it('aligns edges and centers only within the tolerance', () => {
+		expect(snapAxis(4, 100, 360, 5)).toEqual({ position: 0, guide: 0 });
+		expect(snapAxis(128, 100, 360, 5)).toEqual({ position: 130, guide: 180 });
+		expect(snapAxis(539, 100, 640, 5)).toEqual({ position: 540, guide: 640 });
+		expect(snapAxis(120, 100, 360, 5)).toEqual({ position: 120, guide: null });
+	});
 
 	it('merges a running change into one step', () => {
 		const history = run(move(first.id, 1), move(first.id, 2), move(first.id, 3));

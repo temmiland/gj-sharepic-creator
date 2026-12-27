@@ -18,12 +18,12 @@ import { getColorSetForImage } from '@/utils/image-brightness';
 import { scaleImageToDataUrl } from '@/utils/image-scale';
 
 export function StyleSettings() {
-	const { state, dispatch } = useSharePic();
+	const { state, dispatch, canvasConfig } = useSharePic();
 	const { backgroundImage, backgroundPosition, backgroundBlur, backgroundBrightness } = state;
 
 	const uploadBackground = async (file: File) => {
 		// As large as the export, more would only cost memory
-		const { dataUrl } = await scaleImageToDataUrl(file, 1080, 1350);
+		const { dataUrl } = await scaleImageToDataUrl(file, canvasConfig.width * 3, canvasConfig.height * 3);
 		const colorSet = await getColorSetForImage(dataUrl).catch(() => undefined);
 		dispatch({ type: 'SET_BACKGROUND_IMAGE', payload: dataUrl, uploaded: true, colorSet });
 	};

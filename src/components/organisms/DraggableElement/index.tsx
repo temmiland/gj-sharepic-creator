@@ -15,6 +15,7 @@ import { getOutlineColor } from '@/utils/colors';
 import { getElementSize } from '@/utils/element-size';
 import { getElementStyle } from '@/utils/element-style';
 import { trackPointer } from '@/utils/track-pointer';
+import { snapAxis } from '@/utils/snap';
 import './DraggableElement.scss';
 
 /** Part of a picture that always stays visible at the edge, in px */
@@ -38,17 +39,31 @@ export function DraggableElement({ element, children }: { element: TemplateEleme
 
 	const startMove = (event: React.PointerEvent) => {
 		// A right click opens the context menu, which swallows the release
-		if (event.button > 0) return;
+		if (event.button > 0 || element.locked) return;
 		event.preventDefault();
 		dispatch({ type: 'SELECT_ELEMENT', payload: element.id });
-		const { w, h } = getElementSize(element);
+		const canvas = wrapper.current!.closest<HTMLElement>('.sharepic-canvas')!;
+		const scale = canvas.getBoundingClientRect().width / canvasConfig.width || 1;
+		const estimated = getElementSize(element);
+		const w = wrapper.current!.offsetWidth || estimated.w;
+		const h = wrapper.current!.offsetHeight || estimated.h;
 		// Pictures may be cropped by the edge, everything else stays inside
-		const overhangX = element.type === 'image' ? w - MIN_VISIBLE : 0;
-		const overhangY = element.type === 'image' ? h - MIN_VISIBLE : 0;
-		trackDistance(event, (x, y) => update({
-			x: Math.round(clamp(element.x + x, -overhangX, canvasConfig.width - w + overhangX)),
-			y: Math.round(clamp(element.y + y, -overhangY, canvasConfig.height - h + overhangY)),
-		}));
+		const overhangX = element.type === 'image' ? Math.max(0, w - MIN_VISIBLE) : 0;
+		const overhangY = element.type === 'image' ? Math.max(0, h - MIN_VISIBLE) : 0;
+		const guide = (axis: string, value: number | null) => {
+			canvas.style.setProperty(`--guide-${axis}`, value === null ? null : `${value}px`);
+		};
+		trackPointer(event, move => {
+			const tolerance = move.altKey ? -1 : 5 / scale;
+			const horizontal = snapAxis(element.x + (move.clientX - event.clientX) / scale, w, canvasConfig.width, tolerance);
+			const vertical = snapAxis(element.y + (move.clientY - event.clientY) / scale, h, canvasConfig.height, tolerance);
+			guide('x', horizontal.guide);
+			guide('y', vertical.guide);
+			update({
+				x: Math.round(clamp(horizontal.position, -overhangX, canvasConfig.width - w + overhangX)),
+				y: Math.round(clamp(vertical.position, -overhangY, canvasConfig.height - h + overhangY)),
+			});
+		}, () => { guide('x', null); guide('y', null); });
 	};
 
 	const startResize = (event: React.PointerEvent) => {
@@ -81,16 +96,16 @@ export function DraggableElement({ element, children }: { element: TemplateEleme
 		<div
 			ref={wrapper}
 			className={`template-element${selected ? ' template-element--selected' : ''}`}
-			style={{ ...getElementStyle(element), outlineColor: getOutlineColor(state.colorSet.backgroundColor) }}
+			style={{ ...getElementStyle(element), pointerEvents: element.locked ? 'none' : undefined, outlineColor: getOutlineColor(state.colorSet.backgroundColor) }}
 			onPointerDown={startMove}
 		>
 			{children}
-			{selected && (element.type === 'pictogram' || element.type === 'image') && (
+			{selected && !element.locked && (element.type === 'pictogram' || element.type === 'image') && (
 				<div className="element-handle element-handle--resize" onPointerDown={startResize}>
 					<svg viewBox="0 0 10 10" strokeWidth="1.2"><path d="M2 9 9 2M5 9l4-4M8 9l1-1" /></svg>
 				</div>
 			)}
-			{selected && element.type === 'image' && (
+			{selected && !element.locked && element.type === 'image' && (
 				<div className="element-handle element-handle--rotate" title="Drehen" onPointerDown={startRotate}>
 					<svg viewBox="0 0 24 24" strokeWidth="2"><path d="M21 2v6h-6M21 13a9 9 0 1 1-3-7.7L21 8" /></svg>
 				</div>

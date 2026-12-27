@@ -11,6 +11,7 @@
 import type { BackgroundPosition, ColorSet, HighlightColor } from '@/types/design-tokens';
 import type { SharePicState } from '@/types/sharepic-state';
 import type { TemplateElement } from '@/types/template';
+import { frontToBack, getLayer } from '@/utils/element-style';
 
 export type SharePicAction =
 	/** Starts over without history */
@@ -27,6 +28,8 @@ export type SharePicAction =
 	| { type: 'SET_BACKGROUND_BRIGHTNESS'; payload: number }
 	| { type: 'UPDATE_ELEMENT'; payload: { id: string; changes: Partial<TemplateElement> } }
 	| { type: 'ADD_ELEMENT'; payload: TemplateElement }
+	| { type: 'TOGGLE_LOCK'; payload: string }
+	| { type: 'MOVE_LAYER'; payload: { id: string; target: string } }
 	| { type: 'REMOVE_ELEMENT'; payload: string }
 	| { type: 'SELECT_ELEMENT'; payload: string | null };
 
@@ -56,11 +59,27 @@ export function sharePicReducer(state: SharePicState, action: SharePicAction): S
 			return { ...state, backgroundBrightness: action.payload };
 		case 'UPDATE_ELEMENT': {
 			const { id, changes } = action.payload;
+			if (!state.elements.some(element => element.id === id && !element.locked)) return state;
 			return { ...state, elements: state.elements.map(element => element.id === id ? { ...element, ...changes } as TemplateElement : element) };
 		}
-		case 'ADD_ELEMENT':
-			return { ...state, elements: [...state.elements, action.payload], selectedElementId: action.payload.id };
+		case 'TOGGLE_LOCK':
+			return { ...state, elements: state.elements.map(element => element.id === action.payload ? { ...element, locked: !element.locked } : element) };
+		case 'MOVE_LAYER': {
+			const ordered = frontToBack(state.elements);
+			const from = ordered.findIndex(element => element.id === action.payload.id);
+			const to = ordered.findIndex(element => element.id === action.payload.target);
+			if (from < 0 || to < 0 || from === to || ordered[from].locked) return state;
+			ordered.splice(to, 0, ...ordered.splice(from, 1));
+			const positions = new Map(ordered.map((element, index) => [element.id, ordered.length + 1 - index]));
+			return { ...state, elements: state.elements.map(element => ({ ...element, layer: positions.get(element.id) })) };
+		}
+		case 'ADD_ELEMENT': {
+			const top = state.elements.reduce((highest, element) => Math.max(highest, getLayer(element)), 1);
+			const element = state.elements.some(item => item.layer !== undefined) ? { ...action.payload, layer: top + 1 } : action.payload;
+			return { ...state, elements: [...state.elements, element], selectedElementId: element.id };
+		}
 		case 'REMOVE_ELEMENT':
+			if (!state.elements.some(element => element.id === action.payload && !element.locked)) return state;
 			return {
 				...state,
 				elements: state.elements.filter(element => element.id !== action.payload),

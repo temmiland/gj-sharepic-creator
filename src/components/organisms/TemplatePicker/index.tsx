@@ -20,6 +20,7 @@ import { copyTemplateLink } from '@/services/share-link';
 import type { SharePicTemplate } from '@/types/template';
 import { exportTemplateAsJson, importTemplateFromFile } from '@/utils/template-file';
 import { templateToState } from '@/utils/template-state';
+import { independentCopy } from '@/utils/template-storage';
 import './TemplatePicker.scss';
 
 export function TemplatePicker() {
@@ -29,18 +30,19 @@ export function TemplatePicker() {
 	const templates = [...gallery, ...useServerTemplates(templateType).filter(({ id }) => !knownIds.includes(id))];
 	const ownTemplates = customTemplates.filter(template => template.templateType === templateType);
 	const [error, setError] = useState<string | null>(null);
+	const [importError, setImportError] = useState<string | null>(null);
 	const [copiedId, setCopiedId] = useState<string | null>(null);
 
 	const select = (template: SharePicTemplate) => dispatch({ type: 'SWITCH_TEMPLATE', payload: templateToState(template) });
 
 	const importFile = async (file: File) => {
-		setError(null);
+		setImportError(null);
 		try {
-			const template = await importTemplateFromFile(file, templateType);
+			const template = independentCopy(await importTemplateFromFile(file, templateType));
 			saveCustomTemplate(template);
 			select(template);
 		} catch (error) {
-			setError(error instanceof DOMException ? 'Der Browserspeicher ist voll. Lösche eine eigene Vorlage und versuch es noch einmal.' : (error as Error).message);
+			setImportError(error instanceof DOMException ? 'Der Browserspeicher ist voll. Lösche eine eigene Vorlage und versuch es noch einmal.' : (error as Error).message);
 		}
 	};
 
@@ -53,11 +55,16 @@ export function TemplatePicker() {
 	};
 
 	const remove = ({ id, name }: SharePicTemplate) => {
-		if (window.confirm(`„${name}“ endgültig löschen?`)) removeCustomTemplate(id);
+		if (!window.confirm(`„${name}“ endgültig löschen?`)) return;
+		try {
+			removeCustomTemplate(id);
+		} catch {
+			setError('Die Vorlage konnte nicht gelöscht werden.');
+		}
 	};
 
 	const renderCard = (template: SharePicTemplate) => (
-		<button type="button" className="template-card" aria-pressed={state.templateId === template.id} onClick={() => select(template)}>
+		<button type="button" className="template-card" aria-label={template.name} aria-pressed={state.templateId === template.id} onClick={() => select(template)}>
 			<TemplatePreview template={template} />
 			<span>{template.name}</span>
 		</button>
@@ -65,6 +72,7 @@ export function TemplatePicker() {
 
 	return (
 		<>
+			<FormError>{error}</FormError>
 			{ownTemplates.length > 0 && (
 				<>
 					<h2>Eigene Vorlagen</h2>
@@ -89,7 +97,7 @@ export function TemplatePicker() {
 			<h2>Vorlage importieren</h2>
 			<p className="hint">Du hast eine Vorlage als JSON-Datei bekommen? Öffne sie hier.</p>
 			<FileInput accept=".json,application/json" onFile={importFile}>Datei auswählen</FileInput>
-			<FormError>{error}</FormError>
+			<FormError>{importError}</FormError>
 		</>
 	);
 }

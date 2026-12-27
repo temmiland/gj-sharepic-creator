@@ -11,14 +11,20 @@
 import { AddElementPanel } from '@/components/organisms/AddElementPanel';
 import { ElementEditor } from '@/components/organisms/ElementEditor';
 import { useSharePic } from '@/hooks/useSharePic';
+import { frontToBack } from '@/utils/element-style';
 
 export function ElementList() {
 	const { state: { elements, selectedElementId } } = useSharePic();
+	const ordered = frontToBack(elements);
 	return (
 		<>
 			<h2>Elemente</h2>
 			{elements.length === 0 && <p className="hint">Noch nichts drauf. Füge unten dein erstes Element hinzu.</p>}
-			{elements.map(element => <ElementEditor key={element.id} element={element} isSelected={element.id === selectedElementId} />)}
+			{ordered.length > 1 && <p className="hint">Am Griff ziehen, um Ebenen zu sortieren. Oben liegt vorne.</p>}
+			{ordered.map((element, index) => (
+				<ElementEditor key={element.id} element={element} isSelected={element.id === selectedElementId}
+					above={ordered[index - 1]?.id} below={ordered[index + 1]?.id} />
+			))}
 			<AddElementPanel />
 		</>
 	);

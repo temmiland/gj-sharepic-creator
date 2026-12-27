@@ -11,12 +11,30 @@
 .fullscreen-preview {
 	border: 0;
 	padding: 0;
-	margin: auto;
+	margin: 0;
+	width: 100%;
+	height: 100dvh;
+	&[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 	max-width: none;
 	max-height: none;
 	overflow: visible;
 	background: none;
 	&::backdrop { background: #141711e6; }
-	> div { overflow: hidden; }
-	.icon-button { position: fixed; top: 1.6rem; right: 1.6rem; background: white; }
+	&__area {
+		display: flex;
+		overflow: auto;
+		overscroll-behavior: contain;
+		padding: 1rem;
+		> div { flex: none; margin: auto; overflow: hidden; }
+	}
+	&__controls {
+		margin: .5rem auto max(1rem, env(safe-area-inset-bottom));
+		display: flex;
+		background: var(--paper);
+		border-radius: 3rem;
+		padding: .4rem;
+		button { border-radius: 2rem; min-width: 4rem; min-height: 4.2rem; padding: 0 .8rem; font-size: 1.4rem; font-weight: 700; }
+		button:hover, button[aria-pressed='true'] { background: var(--lime); }
+	}
 }
+body:has(.fullscreen-preview[open]) { overflow: hidden; }

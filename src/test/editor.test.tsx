@@ -26,10 +26,50 @@ const canvas = () => document.querySelector<HTMLElement>('.editor__canvas .share
 
 beforeEach(() => {
 	localStorage.clear();
+	sessionStorage.clear();
+	window.history.replaceState(null, '', '/');
 	vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
 });
 
 describe('Editor', () => {
+	it('duplicates a layer and protects the original while locked', () => {
+		renderEditor('/sharepics?vorlage=climate');
+		fireEvent.click(screen.getByRole('button', { name: /^Überschrift Klima/ }));
+		fireEvent.click(screen.getByRole('button', { name: 'Überschrift sperren' }));
+		fireEvent.keyDown(document, { key: 'Delete' });
+		expect(canvas()).toHaveTextContent('Klima');
+		expect(screen.queryByRole('textbox', { name: 'Überschrift' })).toBeNull();
+		fireEvent.click(screen.getByRole('button', { name: 'Überschrift duplizieren' }));
+		fireEvent.change(screen.getByRole('textbox', { name: 'Überschrift' }), { target: { value: 'Kopie' } });
+		expect(canvas()).toHaveTextContent('Klima');
+		expect(canvas()).toHaveTextContent('Kopie');
+	});
+
+	it('restores a closed tab without overriding explicit template links or other formats', () => {
+		const first = renderEditor('/sharepics?vorlage=climate');
+		fireEvent.click(screen.getByRole('button', { name: /^Überschrift Klima/ }));
+		fireEvent.change(screen.getByRole('textbox', { name: 'Überschrift' }), { target: { value: 'Entwurf' } });
+		first.unmount();
+		sessionStorage.clear();
+		const other = renderEditor('/story-overlays', true);
+		expect(canvas()).not.toHaveTextContent('Entwurf');
+		other.unmount();
+		const linked = renderEditor('/sharepics?vorlage=energy');
+		expect(canvas()).toHaveTextContent('Energiewende');
+		linked.unmount();
+		renderEditor('/sharepics');
+		expect(canvas()).toHaveTextContent('Entwurf');
+	});
+
+	it('zooms only the working copy', () => {
+		renderEditor('/sharepics');
+		fireEvent.click(screen.getByRole('button', { name: 'Vergrößern' }));
+		expect(screen.getByRole('button', { name: 'Einpassen' })).toHaveTextContent('125 %');
+		expect(document.querySelector('.editor__export .sharepic-canvas')).toHaveStyle({ width: '360px' });
+		fireEvent.click(screen.getByRole('button', { name: 'Einpassen' }));
+		expect(screen.getByRole('button', { name: 'Einpassen' })).toHaveTextContent('100 %');
+	});
+
 	it.each([[false, 'Sharepic', '450px'], [true, 'Story-Overlay', '640px']])('opens with its own canvas (story: %s)', (story, title, height) => {
 		renderEditor('/', story);
 		expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();

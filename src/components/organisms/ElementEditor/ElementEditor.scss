@@ -15,6 +15,14 @@
 	background: white;
 
 	&--selected { border-color: var(--ink); }
+	&--target { box-shadow: 0 0 0 3px var(--ink); background: var(--lime); }
+	&__grip {
+		flex: none; width: 3.2rem; height: 4.8rem; cursor: grab; touch-action: none; display: grid; place-items: center;
+		&::after { content: ''; width: 1.2rem; height: 1.8rem; background: radial-gradient(circle, #73776d 1.45px, transparent 1.6px) 0 0 / 6px 6px; }
+		&:active { cursor: grabbing; }
+	}
+	&__actions { display: flex; gap: .4rem; border-block: 1px solid var(--line); padding-block: .3rem; margin-bottom: 1.4rem; button:last-child { margin-left: auto; } }
+	.tool-button[aria-pressed='true'] { background: var(--lime); }
 	&--hidden .element-editor__toggle { opacity: .5; }
 
 	&__header { display: flex; align-items: center; padding-right: .4rem; }
@@ -23,8 +31,8 @@
 		min-width: 0;
 		display: flex;
 		align-items: center;
-		gap: 1.3rem;
-		padding: 1rem .4rem 1rem 1.4rem;
+		gap: .8rem;
+		padding: 1rem .4rem 1rem 0;
 		border-radius: 1.2rem;
 		text-align: left;
 		&:focus-visible { outline-offset: -2px; }
@@ -38,4 +46,8 @@
 		small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.3rem; font-weight: 500; color: var(--muted); &:empty { display: none; } }
 	}
 	&__body { padding: .6rem 1.4rem 1.4rem; }
+}
+@container tools (max-width: 355px) {
+	.element-editor__icon { display: none; }
+	.element-editor__name { font-size: 1.35rem; }
 }

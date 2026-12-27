@@ -58,7 +58,7 @@ export function TemplateIOSection() {
 				Name
 				<Input type="text" value={state.templateName} onChange={event => dispatch({ type: 'SET_TEMPLATE_NAME', payload: event.target.value })} placeholder="z. B. Aktiventreffen" />
 			</label>
-			{state.backgroundImageUploaded && <p className="hint">Dein hochgeladenes Hintergrundbild wird nicht mitgespeichert.</p>}
+			{state.backgroundImageUploaded && <p className="hint">Dein Hintergrundbild ist in der Vorlage und der Datei enthalten.</p>}
 			<div className="save-actions">
 				<Button onClick={save}><Icon name="save" size={18} />{isCustom ? 'Änderungen speichern' : 'Speichern'}</Button>
 				<Button variant="outline" onClick={() => exportTemplateAsJson(toTemplate(state))}><Icon name="download" size={18} />Als Datei</Button>
@@ -68,7 +68,7 @@ export function TemplateIOSection() {
 			{hasServer && (
 				<>
 					<h2>Für alle vorschlagen</h2>
-					<p className="hint">Deine Vorlage könnte auch anderen helfen? Reiche sie ein, dann prüfen wir, ob sie in die Sammlung kommt.</p>
+					<p className="hint">Beim Einreichen werden auch eigene Bilder hochgeladen. Wir prüfen die Vorlage vor der Veröffentlichung.</p>
 					<SuggestTemplateForm onSubmit={suggest} />
 				</>
 			)}

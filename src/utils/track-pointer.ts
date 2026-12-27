@@ -9,15 +9,18 @@
  *******************************************************************************/
 
 /** Follows the pointer that started the event until it is released, also outside the element. */
-export function trackPointer({ pointerId }: { pointerId: number }, onMove: (event: PointerEvent) => void): void {
+export function trackPointer({ pointerId }: { pointerId: number }, onMove: (event: PointerEvent) => void, onEnd?: () => void): void {
 	const move = (event: PointerEvent) => { if (event.pointerId === pointerId) onMove(event); };
-	const stop = (event: PointerEvent) => {
-		if (event.pointerId !== pointerId) return;
+	const stop = (event: Event) => {
+		if ('pointerId' in event && event.pointerId !== pointerId) return;
 		window.removeEventListener('pointermove', move);
 		window.removeEventListener('pointerup', stop);
 		window.removeEventListener('pointercancel', stop);
+		window.removeEventListener('blur', stop);
+		onEnd?.();
 	};
 	window.addEventListener('pointermove', move);
 	window.addEventListener('pointerup', stop);
 	window.addEventListener('pointercancel', stop);
+	window.addEventListener('blur', stop);
 }

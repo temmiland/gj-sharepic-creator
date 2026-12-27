@@ -18,11 +18,13 @@ type EditorToolbarProps = {
 	/** The running action, both are disabled meanwhile */
 	busy: 'download' | 'share' | null;
 	onFullscreen: () => void;
+	collapsed: boolean;
+	onTogglePanel: () => void;
 	onShare: () => void;
 	onDownload: () => void;
 };
 
-export function EditorToolbar({ busy, onFullscreen, onShare, onDownload }: EditorToolbarProps) {
+export function EditorToolbar({ busy, onFullscreen, onShare, onDownload, collapsed, onTogglePanel }: EditorToolbarProps) {
 	const { canvasConfig, canUndo, canRedo, undo, redo } = useSharePic();
 	return (
 		<div className="editor-toolbar">
@@ -31,12 +33,13 @@ export function EditorToolbar({ busy, onFullscreen, onShare, onDownload }: Edito
 				<ToolButton icon="undo" iconSize={20} label="Rückgängig" title="Rückgängig (Strg/⌘ + Z)" onClick={undo} disabled={!canUndo} />
 				<ToolButton icon="redo" iconSize={20} label="Wiederholen" title="Wiederholen (Strg/⌘ + Umschalt + Z)" onClick={redo} disabled={!canRedo} />
 				<ToolButton icon="full" iconSize={20} label="Vollbild" onClick={onFullscreen} />
+				<ToolButton icon="panel" iconSize={20} label={collapsed ? 'Werkzeuge einblenden' : 'Werkzeuge ausblenden'} aria-expanded={!collapsed} onClick={onTogglePanel} />
 			</div>
 			<Button variant="outline" className="editor-toolbar__share" onClick={onShare} disabled={busy !== null} aria-label="Link kopieren">
 				<Icon name="share" size={18} /><span>{busy === 'share' ? 'Kopiert …' : 'Link kopieren'}</span>
 			</Button>
-			<Button onClick={onDownload} disabled={busy !== null}>
-				<Icon name="download" size={18} />{busy === 'download' ? 'Wird erstellt …' : 'Herunterladen'}
+			<Button onClick={onDownload} aria-label={busy === 'download' ? 'Wird erstellt …' : 'Herunterladen'} disabled={busy !== null}>
+				<Icon name="download" size={18} /><span>{busy === 'download' ? 'Wird erstellt …' : 'Herunterladen'}</span>
 			</Button>
 		</div>
 	);
