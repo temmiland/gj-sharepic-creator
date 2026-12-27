@@ -15,11 +15,11 @@ export function getElementSize(element: TemplateElement): { w: number; h: number
 	switch (element.type) {
 		case 'heading': {
 			const lines = element.content.filter(l => l !== '').length || 1;
-			return { w: element.width, h: Math.round(lines * element.fontSize * 10 * 1.35) };
+			return { w: element.width, h: Math.round(lines * element.fontSize * 10 * 1.35 + (lines - 1) * (element.lineGap ?? 0)) };
 		}
 		case 'text': {
 			const lines = element.content.length || 1;
-			return { w: element.width, h: Math.round(lines * 18) };
+			return { w: element.width, h: Math.round(lines * 18 * ((element.fontSize ?? 1.4) / 1.4) * ((element.lineHeight ?? 1.6) / 1.6)) };
 		}
 		case 'logo':
 			return { w: 102, h: 52 };

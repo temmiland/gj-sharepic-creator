@@ -13,8 +13,9 @@ import './Privacy.scss';
 export function Privacy() {
 	return (
 		<div className="hdg-privacy">
-			<div className="hdg-privacy__inner">
-				<h1>Datenschutz</h1>
+				<img className="deco" src="/stickers/zacken-pink.svg" alt="" />
+			<img className="deco" src="/stickers/kringel-schwarz.svg" alt="" />
+			<h1><span className="marker">Datenschutz</span></h1>
 				<h2>
 					{ '1. Datenschutz auf einen Blick' }
 				</h2>
@@ -135,11 +136,11 @@ export function Privacy() {
 					{ 'Wir setzen folgende(n) Hoster ein:' }
 				</p>
 				<p>
-					{ 'netcup GmbH' }
+					{ 'OVH' }
 					<br />
-					{ 'Daimlerstraße 25' }
+					{ '2 Rue Kellermann' }
 					<br />
-					{ 'D-76185 Karlsruhe' }
+					{ '59100 Roubaix, Frankreich' }
 				</p>
 				<h4>
 					{ 'Auftragsverarbeitung' }
@@ -360,43 +361,41 @@ export function Privacy() {
 						'auf Einschränkung der Verarbeitung besteht in folgenden Fällen:'
 					}
 				</p>
-				<p>
-					<ul>
-						<li>
-							{
-								'Wenn Sie die Richtigkeit Ihrer bei uns gespeicherten personenbezogenen ' +
-								'Daten bestreiten, benötigen wir in der Regel Zeit, um dies zu ' +
-								'überprüfen. Für die Dauer der Prüfung haben Sie das Recht, die ' +
-								'Einschränkung der Verarbeitung Ihrer personenbezogenen Daten zu verlangen.'
-							}
-						</li>
-						<li>
-							{
-								'Wenn die Verarbeitung Ihrer personenbezogenen Daten unrechtmäßig ' +
-								'geschah/geschieht, können Sie statt der Löschung die Einschränkung der ' +
-								'Datenverarbeitung verlangen.'
-							}
-						</li>
-						<li>
-							{
-								'Wenn wir Ihre personenbezogenen Daten nicht mehr benötigen, Sie sie ' +
-								'jedoch zur Ausübung, Verteidigung oder Geltendmachung von ' +
-								'Rechtsansprüchen benötigen, haben Sie das Recht, statt der Löschung ' +
-								'die Einschränkung der Verarbeitung Ihrer personenbezogenen Daten zu ' +
-								'verlangen.'
-							}
-						</li>
-						<li>
-							{
-								'Wenn Sie einen Widerspruch nach Art. 21 Abs. 1 DSGVO eingelegt haben, ' +
-								'muss eine Abwägung zwischen Ihren und unseren Interessen vorgenommen ' +
-								'werden. Solange noch nicht feststeht, wessen Interessen überwiegen, ' +
-								'haben Sie das Recht, die Einschränkung der Verarbeitung Ihrer ' +
-								'personenbezogenen Daten zu verlangen.'
-							}
-						</li>
-					</ul>
-				</p>
+				<ul>
+					<li>
+						{
+							'Wenn Sie die Richtigkeit Ihrer bei uns gespeicherten personenbezogenen ' +
+							'Daten bestreiten, benötigen wir in der Regel Zeit, um dies zu ' +
+							'überprüfen. Für die Dauer der Prüfung haben Sie das Recht, die ' +
+							'Einschränkung der Verarbeitung Ihrer personenbezogenen Daten zu verlangen.'
+						}
+					</li>
+					<li>
+						{
+							'Wenn die Verarbeitung Ihrer personenbezogenen Daten unrechtmäßig ' +
+							'geschah/geschieht, können Sie statt der Löschung die Einschränkung der ' +
+							'Datenverarbeitung verlangen.'
+						}
+					</li>
+					<li>
+						{
+							'Wenn wir Ihre personenbezogenen Daten nicht mehr benötigen, Sie sie ' +
+							'jedoch zur Ausübung, Verteidigung oder Geltendmachung von ' +
+							'Rechtsansprüchen benötigen, haben Sie das Recht, statt der Löschung ' +
+							'die Einschränkung der Verarbeitung Ihrer personenbezogenen Daten zu ' +
+							'verlangen.'
+						}
+					</li>
+					<li>
+						{
+							'Wenn Sie einen Widerspruch nach Art. 21 Abs. 1 DSGVO eingelegt haben, ' +
+							'muss eine Abwägung zwischen Ihren und unseren Interessen vorgenommen ' +
+							'werden. Solange noch nicht feststeht, wessen Interessen überwiegen, ' +
+							'haben Sie das Recht, die Einschränkung der Verarbeitung Ihrer ' +
+							'personenbezogenen Daten zu verlangen.'
+						}
+					</li>
+				</ul>
 				<p>
 					{
 						'Wenn Sie die Verarbeitung Ihrer personenbezogenen Daten eingeschränkt haben, ' +
@@ -502,16 +501,14 @@ export function Privacy() {
 						'Dies sind:'
 					}
 				</p>
-				<p>
-					<ul>
-						<li>{ 'Browsertyp und Browserversion' }</li>
-						<li>{ 'verwendetes Betriebssystem' }</li>
-						<li>{ 'Referrer URL' }</li>
-						<li>{ 'Hostname des zugreifenden Rechners' }</li>
-						<li>{ 'Uhrzeit der Serveranfrage' }</li>
-						<li>{ 'IP-Adresse' }</li>
-					</ul>
-				</p>
+				<ul>
+					<li>{ 'Browsertyp und Browserversion' }</li>
+					<li>{ 'verwendetes Betriebssystem' }</li>
+					<li>{ 'Referrer URL' }</li>
+					<li>{ 'Hostname des zugreifenden Rechners' }</li>
+					<li>{ 'Uhrzeit der Serveranfrage' }</li>
+					<li>{ 'IP-Adresse' }</li>
+				</ul>
 				<p>
 					{ 'Eine Zusammenführung dieser Daten mit anderen Datenquellen wird nicht vorgenommen.' }
 				</p>
@@ -648,7 +645,6 @@ export function Privacy() {
 						{ 'https://www.cloudflare.com/cloudflare_customer_SCCs-German.pdf' }
 					</a>
 				</p>
-			</div>
 		</div>
 	);
 }

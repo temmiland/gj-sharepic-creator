@@ -18,15 +18,10 @@ type EditorHighlightColorProps = {
 };
 
 export function EditorHighlightColor({ highlightColors, highlightColor, handleHighlightColor }: EditorHighlightColorProps) {
-
 	return (
 		<>
-			<h2>Highlight Farbe</h2>
-			<ColorPicker
-				colors={highlightColors}
-				color={highlightColor}
-				handleColor={handleHighlightColor}
-			/>
+			<h2>Highlightfarbe</h2>
+			<ColorPicker legend="Highlightfarbe" colors={highlightColors} color={highlightColor} handleColor={handleHighlightColor} />
 		</>
 	);
 }

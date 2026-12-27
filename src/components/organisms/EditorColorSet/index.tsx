@@ -18,15 +18,10 @@ type EditorColorSetProps = {
 };
 
 export function EditorColorSet({ colorSets, colorSet, handleColorSet }: EditorColorSetProps) {
-
 	return (
 		<>
 			<h2>Farbschema</h2>
-			<ColorPicker
-				colors={colorSets}
-				color={colorSet}
-				handleColor={handleColorSet}
-			/>
+			<ColorPicker legend="Farbschema" colors={colorSets} color={colorSet} handleColor={handleColorSet} />
 		</>
 	);
 }

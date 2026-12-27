@@ -1,0 +1,13 @@
+.template-preview {
+	width: 100%;
+	overflow: hidden;
+	pointer-events: none;
+	text-align: left;
+	background: white;
+	font: 400 1.6rem/1.5 'Wix Madefor Display', sans-serif;
+	letter-spacing: normal;
+	> div { width: 0; height: 0; }
+}
+.checkerboard {
+	background: repeating-conic-gradient(#ededeb 0 25%, white 0 50%) 0 0 / 20px 20px;
+}

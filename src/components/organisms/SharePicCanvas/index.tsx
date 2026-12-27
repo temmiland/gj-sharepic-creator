@@ -11,17 +11,19 @@
 import { useEffect, useRef } from "react";
 import type { ColorSet, BackgroundPosition } from '@/types/design-tokens';
 import { colorSets } from '@/constants/colors';
-import { useSharePic } from '@/context/SharePicContext';
+import type { CanvasConfig } from '@/constants/canvas';
 import './SharePicCanvas.scss';
 
 type SharePicCanvasProps = {
+	canvasConfig: CanvasConfig;
 	backgroundImageUploaded: boolean;
 	backgroundImage: string | null;
 	backgroundPosition: BackgroundPosition;
 	backgroundBlur: number;
 	backgroundBrightness: number;
 	colorSet: ColorSet;
-	handleColorSet: (colorSet: ColorSet) => void;
+	handleColorSet?: (colorSet: ColorSet) => void;
+	lazy?: boolean;
 	children: React.ReactNode;
 };
 
@@ -74,19 +76,20 @@ function calculateColorSetOnImageBrightness(base64Image: string): Promise<ColorS
 	});
 }
 
-export function SharePicCanvas({ backgroundImageUploaded, backgroundImage, backgroundPosition, backgroundBlur, backgroundBrightness, colorSet, handleColorSet, children }: SharePicCanvasProps) {
+export function SharePicCanvas({ canvasConfig, backgroundImageUploaded, backgroundImage, backgroundPosition, backgroundBlur, backgroundBrightness, colorSet, handleColorSet, lazy, children }: SharePicCanvasProps) {
 
 	const handleColorSetRef = useRef(handleColorSet);
 	handleColorSetRef.current = handleColorSet;
 
 	useEffect(() => {
-		if (!backgroundImageUploaded || !backgroundImage) return;
+		if (!backgroundImageUploaded || !backgroundImage || !handleColorSetRef.current) return;
+		let active = true;
 		calculateColorSetOnImageBrightness(backgroundImage)
-			.then(colorSet => handleColorSetRef.current(colorSet))
+			.then(colorSet => { if (active) handleColorSetRef.current?.(colorSet); })
 			.catch(() => {});
+		return () => { active = false; };
 	}, [backgroundImage, backgroundImageUploaded]);
 
-	const { canvasConfig } = useSharePic();
 	const { transparentBackground, width, height } = canvasConfig;
 
 	// Fixed overflow so blur doesn't change the visible zoom level of the background image.
@@ -95,9 +98,16 @@ export function SharePicCanvas({ backgroundImageUploaded, backgroundImage, backg
 	const imgWidth = width + blurOverflow * 2;
 	const imgHeight = height + blurOverflow * 2;
 
+	// Filters on large, zoomed images render unreliably, so they are only used where needed.
+	// Darkening with a black layer gives the same result as brightness() below 100 %.
+	const filter = [
+		backgroundBlur > 0 && `blur(${backgroundBlur}px)`,
+		backgroundBrightness > 100 && `brightness(${backgroundBrightness}%)`,
+	].filter(Boolean).join(' ');
+
 	return (
 		<div
-			id='sharepic-download'
+			id={handleColorSet ? 'sharepic-download' : undefined}
 			className={`sharepic-canvas${transparentBackground ? ' sharepic-canvas--transparent' : ''}`}
 			style={{
 				padding: 0,
@@ -113,6 +123,8 @@ export function SharePicCanvas({ backgroundImageUploaded, backgroundImage, backg
 			{backgroundImage && (
 				<div style={{ position: 'absolute', inset: 0, overflow: 'hidden', zIndex: 1 }}>
 					<img
+						alt=""
+						loading={lazy ? 'lazy' : undefined}
 						src={backgroundImage}
 						style={{
 							position: 'absolute',
@@ -122,9 +134,10 @@ export function SharePicCanvas({ backgroundImageUploaded, backgroundImage, backg
 							height: `${imgHeight}px`,
 							objectFit: 'cover',
 							objectPosition: backgroundPosition.value,
-							filter: `blur(${backgroundBlur}px) brightness(${backgroundBrightness}%)`,
+							filter: filter || undefined,
 						}}
 					/>
+					{backgroundBrightness < 100 && <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: 1 - backgroundBrightness / 100 }} />}
 				</div>
 			)}
 			{children}

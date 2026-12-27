@@ -8,302 +8,202 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import { useRef, useEffect, useState, useCallback } from 'react';
-import { createPortal } from 'react-dom';
-import { domToPng } from 'modern-screenshot';
+import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { useSearchParams } from 'react-router';
+import { domToBlob } from 'modern-screenshot';
 import { Button } from '@/components/atoms/Button';
-import { TemplateRenderer } from '@/components/organisms/TemplateRenderer';
-import { TemplateEditor, AddElementButton } from '@/components/organisms/TemplateEditor';
-import { TemplatePicker } from '@/components/organisms/TemplatePicker';
-import { useSharePic } from '@/context/SharePicContext';
 import { ErrorBoundary } from '@/components/atoms/ErrorBoundary';
+import { Icon } from '@/components/atoms/Icon';
+import { SelectionBar } from '@/components/molecules/SelectionBar';
+import { Artwork, TemplateRenderer } from '@/components/organisms/TemplateRenderer';
+import { TemplateEditor, type EditorTab } from '@/components/organisms/TemplateEditor';
+import { SharePicProvider, useSharePic } from '@/context/SharePicContext';
+import { SHAREPIC_CANVAS_CONFIG, STORY_CANVAS_CONFIG } from '@/constants/canvas';
+import { sharepicTemplates, storyTemplates } from '@/constants/gallery';
 import { templateToState, decodeTemplateFromUrl, saveCustomTemplateToStorage, loadCustomTemplatesFromStorage, stateToTemplate } from '@/utils/template-io';
-import { uploadTemplateImages } from '@/utils/image-upload';
-import { saveTemplateToSupabase, loadTemplateFromSupabase } from '@/utils/template-share';
-import { copyToClipboard } from '@/utils/clipboard';
-import { useDefaultTemplates } from '@/hooks/useDefaultTemplates';
-import { defaultTemplates } from '@/constants/default-templates';
+import { copyTemplateLink, loadTemplateFromSupabase } from '@/utils/template-share';
 import './GjSharePicGenerator.scss';
 
-function useCanvasScale(containerRef: React.RefObject<HTMLDivElement | null>) {
-	const [scale, setScale] = useState(1);
+const EXPORT_SCALE = 3;
 
-	useEffect(() => {
-		const el = containerRef.current;
-		if (!el) return;
-		const observer = new ResizeObserver(([entry]) => {
-			const availableWidth = entry.contentRect.width;
-			setScale(Math.min(1, availableWidth / 360));
-		});
-		observer.observe(el);
-		return () => observer.disconnect();
-	}, [containerRef]);
+type Notice = { text: string; error?: boolean };
 
-	return scale;
+export function GjSharePicGenerator({ story = false }: { story?: boolean }) {
+	const [params] = useSearchParams();
+	const templateId = params.get('vorlage');
+	const gallery = story ? storyTemplates : sharepicTemplates;
+	const linkedTemplate = [...gallery, ...loadCustomTemplatesFromStorage()].find(template => template.id === templateId && template.templateType === (story ? 'overlay' : 'sharepic'));
+
+	return (
+		<SharePicProvider
+			key={`${story}-${templateId}`}
+			canvasConfig={story ? STORY_CANVAS_CONFIG : SHAREPIC_CANVAS_CONFIG}
+			initialTemplate={linkedTemplate ?? gallery[0]}
+		>
+			<Editor story={story} startTab={linkedTemplate ? 'content' : 'templates'} />
+		</SharePicProvider>
+	);
 }
 
-export function GjSharePicGenerator() {
-	const { canUndo, canRedo, undo, redo, dispatch, setCustomTemplates, state, canvasConfig } = useSharePic();
-	const builtinTemplates = useDefaultTemplates('sharepic', defaultTemplates);
-	const canvasWrapRef = useRef<HTMLDivElement>(null);
-	const scale = useCanvasScale(canvasWrapRef);
-	const [originalName, setOriginalName] = useState(state.templateName);
-	// eslint-disable-next-line react-hooks/exhaustive-deps
-	useEffect(() => { setOriginalName(state.templateName); }, [state.templateId]);
-	const canShare = state.templateName.trim() !== '' && state.templateName !== originalName;
-	const [previewError, setPreviewError] = useState<string | null>(null);
-	const [previewSrc, setPreviewSrc] = useState<string | null>(null);
-	const [linkCopied, setLinkCopied] = useState(false);
-	const [shareLoading, setShareLoading] = useState(false);
-	const [shareError, setShareError] = useState<string | null>(null);
-	const showDownload = previewSrc !== null;
-	const [isPopup, setIsPopup] = useState(false);
-	const [popupEditing, setPopupEditing] = useState(false);
-	const [popupScale, setPopupScale] = useState(1);
-
-	const togglePopup = useCallback(() => {
-		setIsPopup(v => !v);
-		setPopupEditing(false);
-	}, []);
-
-	const computePopupScale = useCallback(() => {
-		const maxW = window.innerWidth * 0.9;
-		const maxH = window.innerHeight * 0.9;
-		setPopupScale(Math.min(maxW / canvasConfig.width, maxH / canvasConfig.height));
-	}, [canvasConfig.width, canvasConfig.height]);
+function Editor({ story, startTab }: { story: boolean; startTab: EditorTab }) {
+	const { state, dispatch, setCustomTemplates, canvasConfig, canUndo, canRedo, undo, redo } = useSharePic();
+	const { width, height, transparentBackground } = canvasConfig;
+	const templateType = story ? 'overlay' : 'sharepic';
+	const [tab, setTab] = useState<EditorTab>(startTab);
+	const [busy, setBusy] = useState<'download' | 'share' | null>(null);
+	const [notice, setNotice] = useState<Notice | null>(null);
+	const [scale, setScale] = useState(1);
+	const [fullScale, setFullScale] = useState<number | null>(null);
+	const area = useRef<HTMLDivElement>(null);
+	const exportArea = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
-		if (!isPopup) return;
-		computePopupScale();
-		const keyHandler = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsPopup(false); };
-		document.addEventListener('keydown', keyHandler);
-		window.addEventListener('resize', computePopupScale);
-		return () => {
-			document.removeEventListener('keydown', keyHandler);
-			window.removeEventListener('resize', computePopupScale);
-		};
-	}, [isPopup, computePopupScale]);
+		const observer = new ResizeObserver(([entry]) => {
+			const box = entry.contentRect;
+			setScale(Math.max(.2, Math.min(2, box.width / width, box.height / height)));
+		});
+		observer.observe(area.current!);
+		return () => observer.disconnect();
+	}, [width, height]);
 
-	// Load template from shared URL on first mount
 	useEffect(() => {
+		if (!notice) return;
+		const timer = setTimeout(() => setNotice(null), notice.error ? 8000 : 4000);
+		return () => clearTimeout(timer);
+	}, [notice]);
+
+	// Shared links carry either a server id or, without a server, the whole template
+	useEffect(() => {
+		let active = true;
 		async function loadFromUrl() {
 			const params = new URLSearchParams(window.location.search);
-
-			// New: load by Supabase ID
 			const id = params.get('id');
-			if (id) {
-				const template = await loadTemplateFromSupabase(id);
-				if (template && template.templateType === 'sharepic') {
-					const saved = saveCustomTemplateToStorage({ ...template, id });
-					setCustomTemplates(loadCustomTemplatesFromStorage());
-					dispatch({ type: 'LOAD_TEMPLATE', payload: templateToState(saved) });
-					window.history.replaceState(null, '', window.location.pathname);
-					return;
-				}
+			if (!id && !params.has('t')) return;
+			const shared = id ? await loadTemplateFromSupabase(id).catch(() => null) : null;
+			if (!active) return;
+			const template = shared ? { ...shared, id: id! } : decodeTemplateFromUrl();
+			if (template?.templateType !== templateType) {
+				setNotice({ text: 'Die geteilte Vorlage konnte nicht geladen werden.', error: true });
+				return;
 			}
-
-			// Legacy: load from ?t= encoded URL
-			const template = decodeTemplateFromUrl();
-			if (template && template.templateType === 'sharepic') {
-				const saved = saveCustomTemplateToStorage(template);
+			try {
+				saveCustomTemplateToStorage(template);
 				setCustomTemplates(loadCustomTemplatesFromStorage());
-				dispatch({ type: 'LOAD_TEMPLATE', payload: templateToState(saved) });
-				window.history.replaceState(null, '', window.location.pathname);
+			} catch {
+				setNotice({ text: 'Vorlage geladen, aber der Browserspeicher ist voll.', error: true });
 			}
+			dispatch({ type: 'LOAD_TEMPLATE', payload: templateToState(template) });
+			setTab('content');
+			window.history.replaceState(window.history.state, '', window.location.pathname);
 		}
 		loadFromUrl();
-	}, [dispatch, setCustomTemplates]);
+		return () => { active = false; };
+	}, [dispatch, setCustomTemplates, templateType]);
 
-	const handleDownload = async () => {
-		if (!previewSrc) return;
-		const link = document.createElement('a');
-		link.download = `gj-sharepic-${new Date().toISOString()}.png`;
-		link.href = previewSrc;
-		document.body.appendChild(link);
-		link.click();
-		document.body.removeChild(link);
-	};
-
-	const handleShare = async () => {
-		setShareLoading(true);
-		setShareError(null);
+	const download = async () => {
+		setBusy('download');
 		try {
-			const template = stateToTemplate(state, canvasConfig.width, canvasConfig.height, 'sharepic');
-
-			// Build the URL asynchronously, but kick off the clipboard write synchronously
-			// so Safari's user-gesture context is still active.
-			const urlPromise = uploadTemplateImages(template)
-				.then(() => saveTemplateToSupabase(template))
-				.then(id => `${window.location.origin}${window.location.pathname}?id=${id}`);
-
-			if (typeof ClipboardItem !== 'undefined') {
-				await navigator.clipboard.write([
-					new ClipboardItem({ 'text/plain': urlPromise.then(url => new Blob([url], { type: 'text/plain' })) }),
-				]);
-			} else {
-				await copyToClipboard(await urlPromise);
-			}
-
-			setLinkCopied(true);
-			setTimeout(() => setLinkCopied(false), 2000);
-		} catch {
-			setShareError('Link konnte nicht erstellt werden.');
-		} finally {
-			setShareLoading(false);
-		}
-	};
-
-	const handlePreview = async () => {
-		setPreviewError(null);
-		const node = document.getElementById('sharepic-download');
-		if (!node) return;
-		try {
-			const scale = 3;
-			const width = node.offsetWidth;
-			const height = node.offsetHeight;
-
-			const contentDataUrl = await domToPng(node, {
-				width: width * scale,
-				height: height * scale,
+			await document.fonts.ready;
+			// Rendered from an unscaled copy, so selection handles never end up in the image
+			const blob = await domToBlob(exportArea.current!.firstElementChild as HTMLElement, {
+				width: width * EXPORT_SCALE,
+				height: height * EXPORT_SCALE,
 				style: {
-					transform: `scale(${scale})`,
+					transform: `scale(${EXPORT_SCALE})`,
 					transformOrigin: 'top left',
 					width: `${width}px`,
 					height: `${height}px`,
-				}
+				},
 			});
-
-			setPreviewSrc(contentDataUrl);
-		} catch (err) {
-			setPreviewError(err instanceof Error ? err.message : 'Unbekannter Fehler');
+			const url = URL.createObjectURL(blob);
+			const link = document.createElement('a');
+			link.download = `gj-${story ? 'story-overlay' : 'sharepic'}-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.png`;
+			link.href = url;
+			document.body.appendChild(link);
+			link.click();
+			link.remove();
+			setTimeout(() => URL.revokeObjectURL(url), 60_000);
+			setNotice({ text: `Heruntergeladen in ${width * EXPORT_SCALE} × ${height * EXPORT_SCALE} px` });
+		} catch {
+			setNotice({ text: 'Das Bild konnte nicht erstellt werden. Versuch es noch einmal.', error: true });
+		} finally {
+			setBusy(null);
 		}
 	};
 
+	const share = async () => {
+		setBusy('share');
+		try {
+			await copyTemplateLink(stateToTemplate(state, width, height, templateType));
+			setNotice({ text: state.backgroundImageUploaded ? 'Link kopiert. Dein Hintergrundbild ist nicht enthalten.' : 'Link kopiert' });
+		} catch (error) {
+			setNotice({ text: error instanceof Error && error.message.startsWith('Ohne Server') ? error.message : 'Der Link konnte nicht kopiert werden.', error: true });
+		} finally {
+			setBusy(null);
+		}
+	};
+
+	const editSelected = () => {
+		flushSync(() => setTab('content'));
+		document.querySelector<HTMLElement>('.element-editor--selected :is(textarea, input)')?.focus();
+	};
+
+	const isOnElement = (event: React.SyntheticEvent) => !!(event.target as Element).closest('.template-element');
+
 	return (
-		<>
-			<div className="inner">
-				<div className='container sticky'>
-					{/* Outer div fills parent width so ResizeObserver can measure available space */}
-					<div ref={canvasWrapRef} className="canvas-wrap">
-						<div className="sharepic-popup-trigger">
-							{/* CSS zoom shrinks the layout box together with the visual size — unlike transform:scale
-							    which keeps the full layout box, causing the canvas hit area to extend over buttons
-							    below it on iOS Safari and swallowing their taps. */}
-							<div className='sharepic-container' style={{ zoom: scale }}>
-								<ErrorBoundary>
-									<TemplateRenderer />
-								</ErrorBoundary>
-							</div>
-							<button
-								type="button"
-								className="fullscreen-btn"
-								onClick={togglePopup}
-								title="Vergrößern"
-							>
-								<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-							</button>
-						</div>
-						{isPopup && createPortal(
-							<div className="canvas-popup-overlay" onPointerDown={togglePopup}>
-								<div className="canvas-popup-inner" onPointerDown={e => e.stopPropagation()}>
-									<div style={{ position: 'relative' }}>
-										<div className='sharepic-container' style={{ zoom: popupScale }}>
-											<ErrorBoundary>
-												<TemplateRenderer />
-											</ErrorBoundary>
-										</div>
-										{!popupEditing && (
-											<div
-												style={{ position: 'absolute', inset: 0, cursor: 'default' }}
-												onPointerDown={e => e.stopPropagation()}
-											/>
-										)}
-									</div>
-									<div className="canvas-popup-toolbar">
-										<button
-											type="button"
-											className={`canvas-popup-edit-btn${popupEditing ? ' canvas-popup-edit-btn--active' : ''}`}
-											onClick={() => {
-												setPopupEditing(v => {
-													if (v) dispatch({ type: 'SELECT_ELEMENT', payload: null });
-													return !v;
-												});
-											}}
-											title={popupEditing ? 'Bearbeitung deaktivieren' : 'Bearbeitung aktivieren'}
-										>
-											<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M11.5 1.5l3 3L5 14H2v-3L11.5 1.5z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round"/></svg>
-											{popupEditing ? 'Bearbeitung aktiv' : 'Bearbeiten'}
-										</button>
-										<button
-											type="button"
-											className="fullscreen-btn"
-											onClick={togglePopup}
-											title="Schließen"
-										>
-											<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
-										</button>
-									</div>
-								</div>
-							</div>,
-							document.body
-						)}
-					</div>
-					<div className="undo-redo-bar">
+		<div className="editor">
+			<div className="editor__stage">
+				<div className="editor__bar">
+					<h1>{story ? 'Story-Overlay' : 'Sharepic'}</h1>
+					<div className="editor__tools" role="group" aria-label="Ansicht und Verlauf">
+						<button type="button" className="tool-button" onClick={undo} disabled={!canUndo} aria-label="Rückgängig" title="Rückgängig (Strg/⌘ + Z)"><Icon name="undo" /></button>
+						<button type="button" className="tool-button" onClick={redo} disabled={!canRedo} aria-label="Wiederholen" title="Wiederholen (Strg/⌘ + Umschalt + Z)"><Icon name="redo" /></button>
 						<button
-							type="button"
-							className="undo-redo-btn"
-							onClick={undo}
-							disabled={!canUndo}
-							title="Rückgängig (Strg+Z)"
-						>
-							<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 14L4 9l5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M4 9h11a5 5 0 010 10h-1" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
-							Rückgängig
-						</button>
-						<button
-							type="button"
-							className="undo-redo-btn"
-							onClick={redo}
-							disabled={!canRedo}
-							title="Wiederholen (Strg+Y)"
-						>
-							<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 14l5-5-5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M20 9H9a5 5 0 000 10h1" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
-							Wiederholen
-						</button>
+							type="button" className="tool-button" aria-label="Vollbild" title="Vollbild"
+							onClick={() => setFullScale(Math.min(window.innerWidth * .92 / width, window.innerHeight * .92 / height))}
+						><Icon name="full" /></button>
 					</div>
-					<AddElementButton />
-					<br></br>
-					<input
-						type="text"
-						className="template-name-input"
-						value={state.templateName}
-						onChange={e => dispatch({ type: 'SET_TEMPLATE_NAME', payload: e.target.value })}
-						placeholder="Vorlagenname"
-					/>
-					<div className="action-bar">
-						<Button onClick={handlePreview}>SharePic erstellen</Button>
-						<Button onClick={handleShare} disabled={shareLoading || !canShare}>
-							{linkCopied ? '✓ Kopiert' : shareLoading ? 'Wird hochgeladen…' : 'Teilen'}
-						</Button>
-					</div>
-					{shareError && (
-						<p role="alert" className="preview-error">{shareError}</p>
-					)}
-					{previewError && (
-						<p role="alert" className="preview-error">
-							Fehler beim Erstellen: {previewError}
-						</p>
-					)}
-					<img id='final-result' src={previewSrc ?? undefined} className={previewSrc ? 'final-result' : undefined} />
-					<div id='final-download' className={`final-download${showDownload ? ' final-download--visible' : ''}`}>
-						<Button onClick={handleDownload}>Herunterladen</Button>
-					</div>
+					<button type="button" className="pill editor__share" onClick={share} disabled={busy !== null} aria-label="Link kopieren">
+						<Icon name="share" size={18} /><span>{busy === 'share' ? 'Kopiert …' : 'Link kopieren'}</span>
+					</button>
+					<Button onClick={download} disabled={busy !== null}>
+						<Icon name="download" size={18} />{busy === 'download' ? 'Wird erstellt …' : 'Herunterladen'}
+					</Button>
 				</div>
 
-				<div className='container'>
-					<TemplatePicker builtinTemplates={builtinTemplates} />
-					<TemplateEditor />
+				<div
+					className="editor__area"
+					onPointerDown={event => { if (event.target === event.currentTarget) dispatch({ type: 'SELECT_ELEMENT', payload: null }); }}
+					onClick={event => { if (isOnElement(event)) setTab('content'); }}
+					onDoubleClick={event => { if (isOnElement(event)) editSelected(); }}
+				>
+					<div className="editor__measure" ref={area} />
+					{/* zoom instead of transform: the hit area shrinks with the canvas, which iOS Safari needs */}
+					<div className={`editor__canvas${transparentBackground ? ' checkerboard' : ''}`} style={{ zoom: scale, '--scale': scale } as React.CSSProperties}>
+						<ErrorBoundary><TemplateRenderer /></ErrorBoundary>
+					</div>
+				</div>
+				<SelectionBar onEdit={editSelected} />
+				<div className="editor__notice" role="status">
+					{notice && <p className={notice.error ? 'is-error' : ''}>{!notice.error && <Icon name="check" size={18} />}{notice.text}</p>}
 				</div>
 			</div>
-		</>
+
+			<TemplateEditor tab={tab} onTabChange={setTab} />
+
+			<div className="editor__export" ref={exportArea} aria-hidden="true">
+				<Artwork state={state} canvasConfig={canvasConfig} />
+			</div>
+
+			{fullScale !== null && (
+				<dialog className="editor__full" aria-label="Vollbild" ref={node => { if (node && !node.open) node.showModal(); }} onClose={() => setFullScale(null)} onClick={event => event.currentTarget.close()}>
+					<div className={transparentBackground ? 'checkerboard' : ''} style={{ zoom: fullScale }}>
+						<Artwork state={state} canvasConfig={canvasConfig} />
+					</div>
+					<button type="button" className="icon-button" aria-label="Vollbild schließen"><Icon name="close" /></button>
+				</dialog>
+			)}
+		</div>
 	);
 }

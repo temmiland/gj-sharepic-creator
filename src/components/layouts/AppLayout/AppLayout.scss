@@ -19,14 +19,6 @@
  *****************************************************************************/
 
 .hdg-route {
-	margin: 15rem auto 10rem auto;
-	max-width: 144rem;
-
-	@media (orientation: landscape) and (max-height: 500px) {
-		margin: 10rem auto 5rem auto;
-	}
-
-	@media (max-width: 425px) {
-		margin: 10rem auto 5rem auto;
-	}
+	flex: 1;
+	min-width: 0;
 }

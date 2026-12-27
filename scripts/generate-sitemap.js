@@ -44,6 +44,12 @@ const routes = [
     description: 'Story Overlay Generator - Neues Feature'
   },
   {
+    path: '/vorlagen',
+    priority: 0.8,
+    changefreq: 'monthly',
+    description: 'Alle Vorlagen im Überblick'
+  },
+  {
     path: '/anleitung',
     priority: 0.8,
     changefreq: 'monthly',
@@ -80,7 +86,8 @@ function generateSitemap() {
     <priority>${route.priority}</priority>
   </url>`).join('\n\n');
 
-  const sitemap = `<!--
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<!--
   gj-sharepic-creator
   Copyright (c) 2025-2026 temmiland
 
@@ -90,7 +97,6 @@ function generateSitemap() {
     - https://gjsharepics.temmi.land/license
 -->
 
-<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urlEntries}
 </urlset>

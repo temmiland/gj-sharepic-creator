@@ -9,50 +9,26 @@
  *******************************************************************************/
 
 import { useSharePic } from '@/context/SharePicContext';
+import { RangeInput } from '@/components/atoms/Input';
 import { pictograms } from '@/constants/pictograms';
 import type { PictogramElement } from '@/types/template';
+import './PictogramElementEditor.scss';
 
 export function PictogramElementEditor({ element }: { element: PictogramElement }) {
 	const { dispatch } = useSharePic();
+	const update = (changes: Partial<PictogramElement>) => dispatch({ type: 'UPDATE_ELEMENT', payload: { id: element.id, changes } });
 
 	return (
 		<>
-			<label className="element-editor__field">
-				Piktogramm
-				<select
-					value={element.pictogramName}
-					onChange={e =>
-						dispatch({
-							type: 'UPDATE_ELEMENT',
-							payload: { id: element.id, changes: { pictogramName: e.target.value } },
-						})
-					}
-					className="element-editor__control"
-				>
-					{pictograms.map(p => (
-						<option key={p.name} value={p.name}>
-							{p.name}
-						</option>
-					))}
-				</select>
-			</label>
-			<label className="element-editor__field element-editor__field--no-margin">
-				Größe (rem)
-				<input
-					type="number"
-					step={1}
-					min={2}
-					max={30}
-					value={element.size}
-					onChange={e =>
-						dispatch({
-							type: 'UPDATE_ELEMENT',
-							payload: { id: element.id, changes: { size: Number(e.target.value) } },
-						})
-					}
-					className="element-editor__control"
-				/>
-			</label>
+			<div className="pictogram-picker" role="radiogroup" aria-label="Piktogramm">
+				{pictograms.map(({ name, path }) => (
+					<label key={name} title={name}>
+						<input type="radio" name={`pictogram-${element.id}`} checked={element.pictogramName === name} onChange={() => update({ pictogramName: name })} aria-label={name} />
+						<img src={path} alt="" loading="lazy" />
+					</label>
+				))}
+			</div>
+			<RangeInput label="Größe" min={2} max={36} step={.5} value={element.size} display={`${Math.round(element.size * 10)} px`} onChange={size => update({ size })} />
 		</>
 	);
 }

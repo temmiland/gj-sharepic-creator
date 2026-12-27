@@ -1,0 +1,63 @@
+/*******************************************************************************
+ * gj-sharepic-creator
+ * Copyright (c) 2025-2026 temmiland
+ *
+ * Licensed under the Affero General Public License (AGPL) Version 3.0;
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ *     - https://gjsharepics.temmi.land/license
+ *******************************************************************************/
+
+.panel {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	border-left: 1px solid var(--line);
+	background: #fffefa;
+
+	&__tabs {
+		flex: none;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: .4rem;
+		padding: 1rem 1.6rem;
+		border-bottom: 1px solid var(--line);
+		button {
+			display: grid;
+			justify-items: center;
+			gap: .3rem;
+			padding: .8rem .4rem .7rem;
+			border-radius: 1.2rem;
+			font-size: 1.35rem;
+			font-weight: 700;
+			line-height: 1.3;
+			color: var(--muted);
+			&:hover { background: #efefe9; }
+			&[aria-selected='true'] { background: var(--lime); color: var(--ink); }
+			&:focus-visible { outline-offset: 0; }
+		}
+	}
+	&__content {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding: 2.2rem 2.4rem 4rem;
+	}
+	h2 {
+		margin: 3rem 0 1.2rem;
+		font-size: 1.9rem;
+		font-weight: 800;
+		letter-spacing: -.025em;
+		line-height: 1.25;
+		&:first-child { margin-top: 0; }
+	}
+	.hint { margin: 0 0 1.4rem; font-size: 1.45rem; line-height: 1.5; color: var(--muted); }
+	@media (max-width: 880px) and (max-aspect-ratio: 1/1), (max-width: 560px) {
+		border: solid var(--line);
+		border-width: 1px 0 0;
+		&__tabs { padding: .6rem 1rem; button { padding-block: .6rem .5rem; } }
+		&__content { padding: 1.8rem 1.8rem 3rem; }
+	}
+}

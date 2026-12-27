@@ -8,69 +8,79 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
+import { Icon } from '@/components/atoms/Icon';
+import { Smiley } from '@/components/atoms/Smiley';
 import './Contact.scss';
+
+const notes = [
+	{ icon: 'Appell', title: 'Etwas klemmt?', detail: 'Schau auf GitHub, ob der Fehler schon bekannt ist, oder melde ihn dort.', action: 'Fehler melden', href: 'https://github.com/temmiland/gj-sharepic-creator/labels/bug' },
+	{ icon: 'Ackerpflanze', title: 'Du hast eine Idee?', detail: 'Wünsch dir eine Funktion oder stimm für die Wünsche von anderen.', action: 'Funktion wünschen', href: 'https://github.com/temmiland/gj-sharepic-creator/labels/enhancement' },
+];
+
+const profiles = [
+	{
+		title: 'Temmi',
+		links: [
+			{ icon: 'Handy', title: 'Instagram', detail: '@temmiland', href: 'https://instagram.com/temmiland' },
+			{ icon: 'Computer', title: 'Website', detail: 'temmi.land', href: 'https://temmi.land' },
+		],
+	},
+	{
+		title: 'Grüne Jugend Sachsen',
+		links: [
+			{ icon: 'Handy', title: 'Instagram', detail: '@gruenejugend_sachsen', href: 'https://instagram.com/gruenejugend_sachsen' },
+			{ icon: 'Computer', title: 'Website', detail: 'gj-sachsen.de', href: 'https://gj-sachsen.de' },
+		],
+	},
+];
+
+const external = { target: '_blank', rel: 'noopener noreferrer' };
 
 export function Contact() {
 	return (
 		<div className="hdg-contact">
-			<div className="hdg-contact__inner">
-				<h1>Kontakt</h1>
-				<p>
-					Wenn du Fragen, Anregungen oder Feedback hast, kannst du mich gerne kontaktieren.
-					<br />
-					Ich freue mich über jede Nachricht!
-				</p>
-				<ol className="hdg-contact__list">
-					<li>
-						<a href="https://github.com/temmiland/gj-sharepic-creator/labels/bug" target="_blank" rel="noopener noreferrer">
-							<img className="hdg-contact__list-icon" src="./pictograms/Appell.svg" alt="" />
-							<p>Fehler</p>
-							<img className="hdg-contact__list-arrow" src="./arrow.svg" alt="" />
-						</a>
-					</li>
-					<li>
-						<a href="https://github.com/temmiland/gj-sharepic-creator/labels/enhancement" target="_blank" rel="noopener noreferrer">
-							<img className="hdg-contact__list-icon" src="./pictograms/Ackerpflanze.svg" alt="" />
-							<p>Funktionswünsche</p>
-							<img className="hdg-contact__list-arrow" src="./arrow.svg" alt="" />
-						</a>
-					</li>
-					<li>
-						<a href="mailto:gj@temmi.land">
-							<img className="hdg-contact__list-icon" src="./pictograms/Sprechblase.svg" alt="" />
-							<p>Sonstiges</p>
-							<img className="hdg-contact__list-arrow" src="./arrow.svg" alt="" />
-						</a>
-					</li>
-					<li>
-						<a href="https://instagram.com/temmiland" target="_blank" rel="noopener noreferrer">
-							<img className="hdg-contact__list-icon" src="./pictograms/Handy.svg" alt="" />
-							<p>Instagram</p>
-							<img className="hdg-contact__list-arrow" src="./arrow.svg" alt="" />
-						</a>
-					</li>
-					<li>
-						<a href="https://temmi.land" target="_blank" rel="noopener noreferrer">
-							<img className="hdg-contact__list-icon" src="./pictograms/Computer.svg" alt="" />
-							<p>Webseite</p>
-							<img className="hdg-contact__list-arrow" src="./arrow.svg" alt="" />
-						</a>
-					</li>
-					<li>
-						<a href="https://instagram.com/gruenejugend_sachsen" target="_blank" rel="noopener noreferrer">
-							<img className="hdg-contact__list-icon" src="./pictograms/Handy.svg" alt="" />
-							<p>GJ Sachsen – Instagram</p>
-							<img className="hdg-contact__list-arrow" src="./arrow.svg" alt="" />
-						</a>
-					</li>
-					<li>
-						<a href="https://gj-sachsen.de" target="_blank" rel="noopener noreferrer">
-							<img className="hdg-contact__list-icon" src="./pictograms/Computer.svg" alt="" />
-							<p>GJ Sachsen – Webseite</p>
-							<img className="hdg-contact__list-arrow" src="./arrow.svg" alt="" />
-						</a>
-					</li>
-				</ol>
+			<section className="hdg-contact__hero">
+				<div>
+					<h1>Schreib <span className="marker">mir!</span></h1>
+					<p>Du hast Fragen, Anregungen oder Feedback zum Sharepic Creator? Ich freue mich über jede Nachricht.</p>
+					<a className="pill pill--dark" href="mailto:welcome@temmi.land"><Icon name="mail" />welcome@temmi.land</a>
+				</div>
+				<div className="hdg-contact__art" aria-hidden="true">
+					<img className="deco" src="/stickers/zacken-pink.svg" alt="" />
+					<div className="hdg-contact__card"><img src="/pictograms/Sprechblase.svg" alt="" /></div>
+					<Smiley className="deco" />
+					<img className="deco" src="/stickers/kringel-schwarz.svg" alt="" />
+				</div>
+			</section>
+
+			<div className="hdg-contact__notes">
+				{notes.map(note => (
+					<a key={note.href} href={note.href} {...external}>
+						<img src={`/pictograms/${note.icon}.svg`} alt="" />
+						<h2>{note.title}</h2>
+						<p>{note.detail}</p>
+						<span>{note.action} <Icon name="external" size={18} /></span>
+					</a>
+				))}
+			</div>
+
+			<div className="hdg-contact__profiles">
+				{profiles.map(profile => (
+					<section key={profile.title}>
+						<h2>{profile.title}</h2>
+						<ul>
+							{profile.links.map(link => (
+								<li key={link.href}>
+									<a href={link.href} {...external}>
+										<img src={`/pictograms/${link.icon}.svg`} alt="" />
+										<span>{link.title}<small>{link.detail}</small></span>
+										<Icon name="external" />
+									</a>
+								</li>
+							))}
+						</ul>
+					</section>
+				))}
 			</div>
 		</div>
 	);

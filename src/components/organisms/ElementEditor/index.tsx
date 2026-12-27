@@ -8,142 +8,85 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSharePic } from '@/context/SharePicContext';
-import { centerElementHorizontally, centerElementVertically } from '@/utils/element-size';
 import { getElementTypeLabel } from '@/utils/element-labels';
+import { Icon } from '@/components/atoms/Icon';
+import { ElementTypeIcon } from '@/components/atoms/ElementTypeIcon';
+import { Input } from '@/components/atoms/Input';
+import { Accordion } from '@/components/molecules/Accordion';
 import { HeadingElementEditor } from '@/components/molecules/HeadingElementEditor';
 import { TextElementEditor } from '@/components/molecules/TextElementEditor';
 import { LogoElementEditor } from '@/components/molecules/LogoElementEditor';
 import { ArrowElementEditor } from '@/components/molecules/ArrowElementEditor';
 import { PictogramElementEditor } from '@/components/molecules/PictogramElementEditor';
 import { ImageElementEditor } from '@/components/organisms/ImageElementEditor';
+import { isSticker } from '@/constants/stickers';
 import type { TemplateElement } from '@/types/template';
 import './ElementEditor.scss';
 
-export function ElementEditor({ element, isSelected }: { element: TemplateElement; isSelected?: boolean }) {
+/** Short excerpt so several elements of the same type stay distinguishable. */
+function getSummary(element: TemplateElement): string {
+	switch (element.type) {
+		case 'heading':
+		case 'text': return element.content.join(' ').replace(/[*#%~_]/g, '').trim();
+		case 'logo': return element.localGroup;
+		case 'pictogram': return element.pictogramName;
+		default: return '';
+	}
+}
+
+export function ElementEditor({ element, isSelected = false }: { element: TemplateElement; isSelected?: boolean }) {
 	const { dispatch } = useSharePic();
+	const container = useRef<HTMLDivElement>(null);
+	const label = element.type === 'image' && isSticker(element.src) ? 'Sticker' : getElementTypeLabel(element.type);
+	const bodyId = `element-${element.id}`;
 
-	const updateElement = (changes: Partial<TemplateElement>) => {
-		dispatch({ type: 'UPDATE_ELEMENT', payload: { id: element.id, changes } });
-	};
+	const update = (changes: Partial<TemplateElement>) => dispatch({ type: 'UPDATE_ELEMENT', payload: { id: element.id, changes } });
 
-	const removeElement = () => {
-		dispatch({ type: 'REMOVE_ELEMENT', payload: element.id });
-	};
-
-	const centerH = () => {
-		updateElement({ x: centerElementHorizontally(element) });
-	};
-
-	const centerV = () => {
-		updateElement({ y: centerElementVertically(element) });
-	};
-
-	const typeLabel = getElementTypeLabel(element.type);
-	const [open, setOpen] = useState(false);
-	const containerRef = useRef<HTMLDivElement>(null);
-	const prevSelectedRef = useRef(false);
-
-	// Auto-open/close when element is selected or deselected on the canvas
 	useEffect(() => {
-		if (isSelected && !prevSelectedRef.current) {
-			setOpen(true);
-			containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-		} else if (!isSelected && prevSelectedRef.current) {
-			setOpen(false);
-		}
-		prevSelectedRef.current = !!isSelected;
+		if (!isSelected) return;
+		// scrollIntoView would also move the page and push the canvas out of view
+		const panel = container.current!.closest('.panel__content');
+		if (panel) panel.scrollTop += container.current!.getBoundingClientRect().top - panel.getBoundingClientRect().top - 16;
 	}, [isSelected]);
 
 	return (
-		<div
-			ref={containerRef}
-			className={`element-editor${isSelected ? ' element-editor--selected' : ''}`}
-			data-element-editor={element.id}
-			onPointerDown={e => e.stopPropagation()}
-		>
+		<div ref={container} className={`element-editor${isSelected ? ' element-editor--selected' : ''}${element.visible ? '' : ' element-editor--hidden'}`}>
 			<div className="element-editor__header">
 				<button
-					type="button"
-					className="element-editor__toggle"
-					onClick={() => {
-						setOpen(v => !v);
-						dispatch({ type: 'SELECT_ELEMENT', payload: element.id });
-					}}
+					type="button" className="element-editor__toggle" aria-expanded={isSelected} aria-controls={bodyId}
+					onClick={() => dispatch({ type: 'SELECT_ELEMENT', payload: isSelected ? null : element.id })}
 				>
-					<svg
-						className={`element-editor__chevron${open ? ' element-editor__chevron--open' : ''}`}
-						width="12" height="12" viewBox="0 0 12 12" fill="none"
-					>
-						<path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-					</svg>
-					{typeLabel}
+					<span className="element-editor__icon"><ElementTypeIcon type={element.type} /></span>
+					<span className="element-editor__name">{label} <small>{getSummary(element)}</small></span>
 				</button>
 				<button
-					type="button"
-					className="element-editor__remove"
-					onPointerDown={e => { e.stopPropagation(); removeElement(); }}
-					onClick={e => e.stopPropagation()}
-				>
-					<svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
-				</button>
+					type="button" className="tool-button" onClick={() => update({ visible: !element.visible })}
+					aria-label={`${label} ${element.visible ? 'ausblenden' : 'einblenden'}`} title={element.visible ? 'Ausblenden' : 'Einblenden'}
+				><Icon name={element.visible ? 'eye' : 'hidden'} size={18} /></button>
+				<button
+					type="button" className="tool-button tool-button--danger" onClick={() => dispatch({ type: 'REMOVE_ELEMENT', payload: element.id })}
+					aria-label={`${label} löschen`} title="Löschen"
+				><Icon name="trash" size={18} /></button>
 			</div>
-			<div className={`element-editor__body${open ? ' element-editor__body--open' : ''}`}>
-				<div className="element-editor__position-grid">
-					<label className="element-editor__label">
-						X (px)
-						<input
-							type="number"
-							className="element-editor__input"
-							value={element.x}
-							onChange={e => updateElement({ x: Number(e.target.value) })}
-						/>
-					</label>
-					<label className="element-editor__label">
-						Y (px)
-						<input
-							type="number"
-							className="element-editor__input"
-							value={element.y}
-							onChange={e => updateElement({ y: Number(e.target.value) })}
-						/>
-					</label>
-				</div>
-				<div className="element-editor__center-buttons">
-					<button
-						type="button"
-						className="element-editor__center-btn"
-						onClick={centerH}
-						title="Horizontal zentrieren"
-					>
-						⇔ Horizontal
-					</button>
-					<button
-						type="button"
-						className="element-editor__center-btn"
-						onClick={centerV}
-						title="Vertikal zentrieren"
-					>
-						⇕ Vertikal
-					</button>
-				</div>
-
-				<label className="element-editor__visibility">
-					<input
-						type="checkbox"
-						checked={element.visible}
-						onChange={e => updateElement({ visible: e.target.checked })}
-					/>
-					Sichtbar
-				</label>
-
-				{element.type === 'heading' && <HeadingElementEditor element={element} />}
-				{element.type === 'text' && <TextElementEditor element={element} />}
-				{element.type === 'logo' && <LogoElementEditor element={element} />}
-				{element.type === 'arrow' && <ArrowElementEditor element={element} />}
-				{element.type === 'pictogram' && <PictogramElementEditor element={element} />}
-				{element.type === 'image' && <ImageElementEditor element={element} />}
+			<div className="element-editor__body" id={bodyId} hidden={!isSelected}>
+				{isSelected && (
+					<>
+						{element.type === 'heading' && <HeadingElementEditor element={element} />}
+						{element.type === 'text' && <TextElementEditor element={element} />}
+						{element.type === 'logo' && <LogoElementEditor element={element} />}
+						{element.type === 'arrow' && <ArrowElementEditor element={element} />}
+						{element.type === 'pictogram' && <PictogramElementEditor element={element} />}
+						{element.type === 'image' && <ImageElementEditor element={element} />}
+						<Accordion summary="Genaue Position">
+							<div className="field-row">
+								<label className="field">Von links (px)<Input type="number" value={Math.round(element.x)} onChange={event => update({ x: Number(event.target.value) })} /></label>
+								<label className="field">Von oben (px)<Input type="number" value={Math.round(element.y)} onChange={event => update({ y: Number(event.target.value) })} /></label>
+							</div>
+						</Accordion>
+					</>
+				)}
 			</div>
 		</div>
 	);

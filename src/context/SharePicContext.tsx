@@ -11,6 +11,7 @@
 import { createContext, useCallback, useEffect, useContext, useState, ReactNode } from "react";
 import type { ColorSet, HighlightColor, BackgroundPosition } from '@/types/design-tokens';
 import { defaultTemplates } from "../constants/default-templates";
+import { defaultStoryTemplates } from "../constants/default-story-templates";
 import { templateToState, loadCustomTemplatesFromStorage } from "../utils/template-io";
 import type { TemplateElement } from "../types/template";
 import type { SharePicTemplate } from "../types/template";
@@ -32,6 +33,7 @@ export interface SharePicState {
 
 export type SharePicAction =
 	| { type: "LOAD_TEMPLATE"; payload: SharePicState }
+	| { type: "SWITCH_TEMPLATE"; payload: SharePicState }
 	| { type: "SET_TEMPLATE_NAME"; payload: string }
 	| { type: "SET_COLOR_SET"; payload: ColorSet }
 	| { type: "SET_HIGHLIGHT_COLOR"; payload: HighlightColor }
@@ -47,6 +49,7 @@ export type SharePicAction =
 // eslint-disable-next-line react-refresh/only-export-components
 export const sharePicReducer = (state: SharePicState, action: SharePicAction): SharePicState => {
 	switch (action.type) {
+		case "SWITCH_TEMPLATE":
 		case "LOAD_TEMPLATE":
 			return { ...action.payload };
 		case "SET_TEMPLATE_NAME":
@@ -77,7 +80,7 @@ export const sharePicReducer = (state: SharePicState, action: SharePicAction): S
 				),
 			};
 		case "ADD_ELEMENT":
-			return { ...state, elements: [...state.elements, action.payload] };
+			return { ...state, elements: [...state.elements, action.payload], selectedElementId: action.payload.id };
 		case "REMOVE_ELEMENT":
 			return {
 				...state,
@@ -90,8 +93,6 @@ export const sharePicReducer = (state: SharePicState, action: SharePicAction): S
 			return state;
 	}
 };
-
-const initialState: SharePicState = templateToState(defaultTemplates[0]);
 
 interface SharePicContextType {
 	state: SharePicState;
@@ -114,13 +115,17 @@ interface History {
 	lastUpdateKey: string | null;
 }
 
-export const SharePicProvider = ({ children, canvasConfig = SHAREPIC_CANVAS_CONFIG }: { children: ReactNode; canvasConfig?: CanvasConfig }) => {
-	const [history, setHistory] = useState<History>({
+export const SharePicProvider = ({ children, canvasConfig = SHAREPIC_CANVAS_CONFIG, initialTemplate }: {
+	children: ReactNode;
+	canvasConfig?: CanvasConfig;
+	initialTemplate?: SharePicTemplate;
+}) => {
+	const [history, setHistory] = useState<History>(() => ({
 		past: [],
-		present: initialState,
+		present: templateToState(initialTemplate ?? (canvasConfig.transparentBackground ? defaultStoryTemplates[0] : defaultTemplates[0])),
 		future: [],
 		lastUpdateKey: null,
-	});
+	}));
 	const [customTemplates, setCustomTemplates] = useState<SharePicTemplate[]>(() => loadCustomTemplatesFromStorage());
 
 	const state = history.present;
@@ -132,32 +137,25 @@ export const SharePicProvider = ({ children, canvasConfig = SHAREPIC_CANVAS_CONF
 			const newPresent = sharePicReducer(h.present, action);
 
 			if (action.type === 'SELECT_ELEMENT') {
-				return { ...h, present: newPresent };
+				return { ...h, present: newPresent, lastUpdateKey: null };
 			}
 
 			if (action.type === 'LOAD_TEMPLATE') {
 				return { past: [], present: newPresent, future: [], lastUpdateKey: null };
 			}
 
-			// Coalesce consecutive UPDATE_ELEMENT on the same element (drag)
-			if (action.type === 'UPDATE_ELEMENT') {
-				const key = `UPDATE_ELEMENT:${action.payload.id}`;
-				if (key === h.lastUpdateKey) {
-					return { ...h, present: newPresent, future: [] };
-				}
-				return {
-					past: [...h.past.slice(-49), h.present],
-					present: newPresent,
-					future: [],
-					lastUpdateKey: key,
-				};
+			const key = action.type === 'UPDATE_ELEMENT' && !('visible' in action.payload.changes)
+				? `${action.payload.id}:${Object.keys(action.payload.changes).join(',')}`
+				: ['SET_TEMPLATE_NAME', 'SET_BACKGROUND_BLUR', 'SET_BACKGROUND_BRIGHTNESS'].includes(action.type) ? action.type : null;
+			if (key && key === h.lastUpdateKey) {
+				return { ...h, present: newPresent, future: [] };
 			}
 
 			return {
 				past: [...h.past.slice(-49), h.present],
 				present: newPresent,
 				future: [],
-				lastUpdateKey: null,
+				lastUpdateKey: key,
 			};
 		});
 	}, []);
@@ -183,11 +181,11 @@ export const SharePicProvider = ({ children, canvasConfig = SHAREPIC_CANVAS_CONF
 		const handler = (e: KeyboardEvent) => {
 			const tag = (e.target as HTMLElement).tagName;
 			if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-			if (e.key === 'z' && (e.ctrlKey || e.metaKey) && !e.shiftKey) {
+			if (e.key.toLowerCase() === 'z' && (e.ctrlKey || e.metaKey) && !e.shiftKey) {
 				e.preventDefault();
 				undo();
 			}
-			if ((e.key === 'z' && (e.ctrlKey || e.metaKey) && e.shiftKey) ||
+			if ((e.key.toLowerCase() === 'z' && (e.ctrlKey || e.metaKey) && e.shiftKey) ||
 				(e.key === 'y' && (e.ctrlKey || e.metaKey))) {
 				e.preventDefault();
 				redo();

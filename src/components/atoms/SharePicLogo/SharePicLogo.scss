@@ -10,4 +10,11 @@
 
 .logo-wrapper {
 	width: fit-content;
+	font: italic 700 1.5rem/.9 'Work Sans', sans-serif;
+	text-transform: uppercase;
+	text-align: left;
+	white-space: nowrap;
+	.gj-logo { margin: 0; }
+	.gj-logo span { display: inline-block; margin-left: 1.15rem; }
+	.ortsgruppe { margin: .2rem 0 0 1.4rem; font-size: .75rem; line-height: 1.5; letter-spacing: -.01rem; }
 }

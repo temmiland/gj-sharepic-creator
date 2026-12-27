@@ -17,6 +17,9 @@ type SharePicTextProps = {
 	multiLineText: string[];
 	colorSet: ColorSet;
 	highlightColor: HighlightColor;
+	fontSize?: number;
+	lineHeight?: number;
+	paragraphGap?: number;
 };
 
 type LineRect = { top: number; left: number; width: number; height: number };
@@ -72,7 +75,7 @@ function HighlightSpan({ bgColor, textColor, contentKey, children }: {
 		const ro = new ResizeObserver(measure);
 		const pEl = spanRef.current?.closest('p');
 		if (pEl) ro.observe(pEl);
-		const canvas = document.getElementById('sharepic-download');
+		const canvas = pEl?.closest('.sharepic-canvas');
 		if (canvas) ro.observe(canvas);
 		return () => ro.disconnect();
 	}, [measure, contentKey]);
@@ -106,7 +109,7 @@ function HighlightSpan({ bgColor, textColor, contentKey, children }: {
 	);
 }
 
-export function SharePicText({ multiLineText, colorSet, highlightColor }: SharePicTextProps) {
+export function SharePicText({ multiLineText, colorSet, highlightColor, fontSize = 1.4, lineHeight = 1.6, paragraphGap = 1 }: SharePicTextProps) {
 
 	function parseMarkdown(text: string): React.ReactNode {
     const regex = /(\*[^*]+\*|_[^_]+_|~[^~]+~|#[^#]+#|%[^%]+%)/g;
@@ -182,11 +185,15 @@ export function SharePicText({ multiLineText, colorSet, highlightColor }: ShareP
 	return (
 		<div className="text">
 			{
-				multiLineText.map((line, index) => (
-					line !== "" ? (
+				multiLineText.filter(line => line !== '').map((line, index) => (
+
 						<p
 							key={index}
 							style={{
+								fontSize: `${fontSize}rem`,
+								lineHeight,
+								// The space above the first paragraph is fixed, so the text stays in place
+								margin: `${index ? paragraphGap : 1}em 0 0`,
 								color: colorSet.name === "Black"
 									? colorSets.find(cS => cS.name === "White")?.backgroundColor ?? '#ffffff'
 									: colorSets.find(cS => cS.name === "Black")?.backgroundColor ?? '#000000'
@@ -194,7 +201,6 @@ export function SharePicText({ multiLineText, colorSet, highlightColor }: ShareP
 						>
 							{parseMarkdown(line)}
 						</p>
-					) : null
 				))
 			}
 		</div>

@@ -8,17 +8,4 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-@use '../../../variables' as *;
-
-.editor-text-swatch {
-	padding: 0 4px;
-
-	&--accent {
-		background: $cdLightGreen;
-	}
-
-	&--highlight {
-		background: $cdLavendel;
-		color: $cdWhite;
-	}
-}
+.editor-text-accent { padding: 0 .5rem; background: var(--ink); color: white; }

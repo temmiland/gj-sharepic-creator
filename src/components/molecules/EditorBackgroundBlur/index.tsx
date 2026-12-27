@@ -8,24 +8,8 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-type EditorBackgroundBlurProps = {
-	blur: number;
-	handleBlur: (value: number) => void;
-};
+import { RangeInput } from '@/components/atoms/Input';
 
-export function EditorBackgroundBlur({ blur, handleBlur }: EditorBackgroundBlurProps) {
-	return (
-		<>
-			<h2>Hintergrundbild – Unschärfe ({blur}px)</h2>
-			<input
-				type="range"
-				min={0}
-				max={20}
-				step={0.5}
-				value={blur}
-				onChange={e => handleBlur(Number(e.target.value))}
-				style={{ width: '100%' }}
-			/>
-		</>
-	);
+export function EditorBackgroundBlur({ blur, handleBlur }: { blur: number; handleBlur: (value: number) => void }) {
+	return <RangeInput label="Unschärfe" min={0} max={20} step={.5} value={blur} display={`${blur} px`} onChange={handleBlur} />;
 }

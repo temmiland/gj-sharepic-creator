@@ -23,12 +23,22 @@ export interface HeadingElement extends TemplateElementBase {
 	content: string[];
 	fontSize: number;
 	width: number;
+	/** Text without the box behind it. Highlighted parts keep theirs. */
+	plain?: boolean;
+	/** Space between the lines in px, 0 when missing */
+	lineGap?: number;
 }
 
 export interface TextElement extends TemplateElementBase {
 	type: 'text';
 	content: string[];
 	width: number;
+	/** In rem, 1.4 when missing */
+	fontSize?: number;
+	/** Relative to the font size, 1.6 when missing */
+	lineHeight?: number;
+	/** Space between paragraphs relative to the font size, 1 when missing */
+	paragraphGap?: number;
 }
 
 export interface LogoElement extends TemplateElementBase {

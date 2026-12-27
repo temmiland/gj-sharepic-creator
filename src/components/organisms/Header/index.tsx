@@ -8,73 +8,36 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useState } from 'react';
+import { Link, NavLink } from 'react-router';
+import { Icon } from '@/components/atoms/Icon';
 import './Header.scss';
 
 export function Header() {
-	const navigate = useNavigate();
-	const [isMenuOpen, setIsMenuOpen] = useState(false);
-	const [isShrunk, setIsShrunk] = useState(false);
-
-	useEffect(() => {
-		const handleScroll = () => {
-			setIsShrunk(window.scrollY > 50);
-		};
-		window.addEventListener('scroll', handleScroll);
-		return () => window.removeEventListener('scroll', handleScroll);
-	}, []);
-
-	const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+	const [open, setOpen] = useState(false);
 
 	return (
-		<header className={`hdg-header ${isMenuOpen ? "hdg-header__menu--open" : ""} ${isShrunk ? 'hdg-header--shrink' : ''}`}>
-			<div className="hdg-header__inner">
-				<div className="hdg-header__logo">
-					<a onClick={() => {
-						navigate("/");
-						setIsMenuOpen(false);
-					}}>
-						<span className="hdg-header__logo-text">
-							Grüne<br /><span>Jugend</span>
-						</span>
-					</a>
-				</div>
-				<button
-					onClick={toggleMenu}
-					className={`hdg-header__menu-button ${isMenuOpen ? "hdg-header__menu--open" : ""}`}
-				>
-					<span className="hdg-header__menu-icon" />
+		<header className="site-header" onKeyDown={event => {
+			if (event.key === 'Escape') setOpen(false);
+		}} onBlur={event => {
+			if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+		}}>
+			<div className="site-width site-header__inner">
+				<Link className="brand" to="/" onClick={() => setOpen(false)}>
+					<span className="brand__logo">Grüne<br /><span>Jugend</span></span>
+					<span className="brand__name">Sharepic Creator</span>
+				</Link>
+				<button className="site-header__toggle icon-button" aria-expanded={open} aria-controls="navigation" aria-label="Menü" onClick={() => setOpen(!open)}>
+					<Icon name={open ? 'close' : 'menu'} />
 				</button>
-				{isMenuOpen && (
-					<ul className="hdg-header__menu">
-						<li className="hdg-header__menu-entry">
-							<a onClick={() => {
-								navigate("/sharepics");
-								setIsMenuOpen(false);
-							}}>
-								SharePics
-							</a>
-						</li>
-						<li className="hdg-header__menu-entry">
-							<a onClick={() => {
-								navigate("/story-overlays");
-								setIsMenuOpen(false);
-							}}>
-									Story-Overlays
-							</a>
-						</li>
-						<li className="hdg-header__menu-entry">
-							<a
-								target="_blank"
-								rel="noopener noreferrer"
-								href="https://gj-sachsen.de"
-							>
-								Unsere Webseite
-							</a>
-						</li>
-					</ul>
-				)}
+				<nav id="navigation" aria-label="Hauptnavigation" className={open ? 'is-open' : ''} onClick={() => setOpen(false)}>
+					<NavLink to="/vorlagen">Vorlagen</NavLink>
+					<NavLink to="/anleitung">Anleitung</NavLink>
+					<a href="https://gj-sachsen.de" target="_blank" rel="noopener noreferrer">GJ Sachsen <Icon name="external" size={16} /></a>
+					<a className="pill" href="https://buymeacoffee.com/temmiland" target="_blank" rel="noopener noreferrer">
+						<Icon name="heart" size={18} />Unterstützen
+					</a>
+				</nav>
 			</div>
 		</header>
 	);

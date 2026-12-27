@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <!--
   gj-sharepic-creator
   Copyright (c) 2025-2026 temmiland
@@ -8,12 +9,11 @@
     - https://gjsharepics.temmi.land/license
 -->
 
-<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Startseite - Höchste Priorität -->
   <url>
     <loc>https://gjsharepics.temmi.land/</loc>
-    <lastmod>2026-03-27</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1</priority>
   </url>
@@ -21,7 +21,7 @@
   <!-- SharePic Generator - Hauptfeature -->
   <url>
     <loc>https://gjsharepics.temmi.land/sharepics</loc>
-    <lastmod>2026-03-27</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -29,15 +29,23 @@
   <!-- Story Overlay Generator - Neues Feature -->
   <url>
     <loc>https://gjsharepics.temmi.land/story-overlays</loc>
-    <lastmod>2026-03-27</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+  </url>
+
+  <!-- Alle Vorlagen im Überblick -->
+  <url>
+    <loc>https://gjsharepics.temmi.land/vorlagen</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 
   <!-- Anleitung - Wichtig für Benutzer -->
   <url>
     <loc>https://gjsharepics.temmi.land/anleitung</loc>
-    <lastmod>2026-03-27</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -45,7 +53,7 @@
   <!-- Kontakt -->
   <url>
     <loc>https://gjsharepics.temmi.land/kontakt</loc>
-    <lastmod>2026-03-27</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -53,7 +61,7 @@
   <!-- Datenschutz (erforderlich, aber niedrigere Priorität) -->
   <url>
     <loc>https://gjsharepics.temmi.land/datenschutz</loc>
-    <lastmod>2026-03-27</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -61,7 +69,7 @@
   <!-- Impressum (erforderlich, aber niedrigere Priorität) -->
   <url>
     <loc>https://gjsharepics.temmi.land/impressum</loc>
-    <lastmod>2026-03-27</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>

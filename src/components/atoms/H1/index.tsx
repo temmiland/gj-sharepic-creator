@@ -12,21 +12,19 @@ import './H1.scss';
 
 type H1Props = {
 	fontSize: number;
-	fontColor: string;
-	backgroundColor: string;
-	children: React.ReactNode;
+	/** Space above the line in px */
+	gap: number;
+	segments: { text: string; color: string; background: string }[];
 };
 
-export function H1({ fontSize, fontColor, backgroundColor, children }: H1Props) {
+/** One heading line. Every segment paints its own full-height box, so no colour shows through behind it. */
+export function H1({ fontSize, gap, segments }: H1Props) {
 	return (
-		<h1
-			style={{
-				fontSize: fontSize * 10 + 'px',
-				color: fontColor,
-				backgroundColor: backgroundColor
-			}}
-		>
-			{children}
-		</h1>
+		// Whole pixels keep hairlines from appearing between the lines
+		<div className="heading-line" style={{ fontSize: `${fontSize * 10}px`, lineHeight: `${Math.round(fontSize * 11)}px`, marginTop: gap }}>
+			{segments.map(({ text, color, background }, index) => (
+				<span key={index} style={{ color, background }}>{text}</span>
+			))}
+		</div>
 	);
 }

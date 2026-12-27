@@ -9,91 +9,51 @@
  *******************************************************************************/
 
 import { Link } from 'react-router';
+import { Icon } from '@/components/atoms/Icon';
+import { Smiley } from '@/components/atoms/Smiley';
+import { TemplatePreview } from '@/components/organisms/TemplatePreview';
+import { sharepicTemplates } from '@/constants/gallery';
 import './Guide.scss';
 
-const sections = [
-	{
-		icon: '🖼️',
-		title: 'Vorlage wählen',
-		text: 'Wähle unten im Editor eine der Vorlagen aus. Jede Vorlage enthält fertig platzierte Elemente, die du danach beliebig anpassen kannst.',
-	},
-	{
-		icon: '🎨',
-		title: 'Farben & Stil',
-		text: 'Im Reiter „Hintergrund & Farben" wählst du einen Farbsatz und eine Akzentfarbe. Alle Elemente passen sich automatisch an das Farbschema an.',
-	},
-	{
-		icon: '🖼',
-		title: 'Hintergrundbild',
-		text: 'Lade ein eigenes Bild hoch. Du kannst Helligkeit, Unschärfe und Position des Bilds steuern – ideal für Fotos aus der Ortsgruppe.',
-	},
-	{
-		icon: '✏️',
-		title: 'Elemente bearbeiten',
-		text: 'Klicke auf ein Element im Canvas, um es auszuwählen. Dann kannst du es per Drag & Drop verschieben oder im Bereich rechts die Einstellungen ändern.',
-	},
-	{
-		icon: '⌨️',
-		title: 'Tastatur-Shortcuts',
-		text: (
-			<>
-				<p>Ausgewählte Elemente lassen sich präzise mit den Pfeiltasten verschieben:</p>
-				<ul>
-					<li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> — 1 px</li>
-					<li><kbd>Shift</kbd> + Pfeiltaste — 10 px</li>
-					<li><kbd>Strg/⌘</kbd> + <kbd>Z</kbd> — Rückgängig</li>
-					<li><kbd>Strg/⌘</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> — Wiederholen</li>
-				</ul>
-			</>
-		),
-	},
-	{
-		icon: '➕',
-		title: 'Elemente hinzufügen',
-		text: 'Über den Button „Element hinzufügen" kannst du neue Überschriften, Texte, Logos, Pfeile, Piktogramme oder Bilder ergänzen.',
-	},
-	{
-		icon: '👁️',
-		title: 'Elemente aus-/einblenden',
-		text: 'Jedes Element hat ein Augen-Symbol. Damit kannst du es temporär ausblenden, ohne es zu löschen.',
-	},
-	{
-		icon: '💾',
-		title: 'Vorlage speichern & laden',
-		text: 'Deine Vorlage lässt sich als JSON exportieren und später wieder importieren. So kannst du verschiedene Varianten behalten oder mit anderen teilen.',
-	},
-	{
-		icon: '📥',
-		title: 'SharePic exportieren',
-		text: 'Klicke auf „SharePic erstellen", um die Vorschau zu rendern. Mit „Herunterladen" speicherst du das fertige Bild in dreifacher Auflösung (1080 × 1350 px).',
-	},
+const steps = [
+	{ title: 'Vorlage wählen', text: 'Such dir unter „Vorlagen“ einen Startpunkt aus. Alles darauf kannst du danach ändern. Gefällt dir der Wechsel nicht, machst du ihn rückgängig.' },
+	{ title: 'Inhalt anpassen', text: 'Tippe ein Element an und zieh es an die richtige Stelle. Mit einem Doppelklick springst du direkt in den Text. Unter „Inhalt“ fügst du Überschriften, Texte, Logos, Pfeile, Piktogramme, Sticker und Bilder hinzu oder blendest sie aus.' },
+	{ title: 'Farben und Foto einstellen', text: 'Unter „Stil“ wählst du Farbschema und Highlightfarbe. Dort lädst du auch ein eigenes Hintergrundbild hoch und regelst Ausschnitt, Unschärfe und Helligkeit.' },
+	{ title: 'Herunterladen', text: 'Mit „Herunterladen“ speicherst du dein Bild als PNG: Sharepics in 1080 × 1350 px, Story-Overlays mit transparentem Hintergrund in 1080 × 1920 px.' },
 ];
 
 export function Guide() {
 	return (
 		<div className="hdg-guide">
-			<div className="hdg-guide__inner">
-				<h1>So funktioniert der Editor</h1>
-				<p className="hdg-guide__intro">
-					Hier findest du einen schnellen Überblick über alle Funktionen des SharePic-Editors.
-				</p>
-
-				<ol className="hdg-guide__list">
-					{sections.map(({ icon, title, text }) => (
-						<li key={title} className="hdg-guide__item">
-							<span className="hdg-guide__icon" aria-hidden="true">{icon}</span>
-							<div className="hdg-guide__content">
-								<h2>{title}</h2>
-								{typeof text === 'string' ? <p>{text}</p> : text}
-							</div>
-						</li>
-					))}
+			<h1>So <span className="marker">funktioniert’s</span></h1>
+			<div className="hdg-guide__start">
+				<ol>
+					{steps.map(step => <li key={step.title}><h2>{step.title}</h2><p>{step.text}</p></li>)}
 				</ol>
-
-				<Link to="/sharepics" className="hdg-guide__cta">
-					Zum Editor →
-				</Link>
+				<div className="hdg-guide__poster" aria-hidden="true">
+					<img className="deco" src="/stickers/zacken-lavendel.svg" alt="" />
+					<TemplatePreview template={sharepicTemplates.find(template => template.id === 'climate')!} />
+					<Smiley className="deco" />
+					<img className="deco" src="/stickers/kringel-schwarz.svg" alt="" />
+				</div>
 			</div>
+			<div className="hdg-guide__actions">
+				<Link to="/sharepics" className="pill pill--dark"><Icon name="image" />Sharepic erstellen</Link>
+				<Link to="/story-overlays" className="pill"><Icon name="story" />Story-Overlay erstellen</Link>
+			</div>
+
+			<h2>Speichern und teilen</h2>
+			<p>Unter „Speichern“ legst du deinen Entwurf als eigene Vorlage in diesem Browser ab. „Link kopieren“ gibt ihn an andere weiter, und als Datei nimmst du ihn auf ein anderes Gerät mit. Ein hochgeladenes Hintergrundbild ist dabei nicht enthalten.</p>
+
+			<h2 className="hdg-guide__keys">Tastenkürzel<img src="/stickers/funkeln-schwarz.svg" alt="" /></h2>
+			<dl>
+				<div><dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Element um 1 px verschieben</dd></div>
+				<div><dt><kbd>Umschalt</kbd> + Pfeiltaste</dt><dd>Element um 10 px verschieben</dd></div>
+				<div><dt><kbd>Entf</kbd></dt><dd>Element löschen</dd></div>
+				<div><dt><kbd>Esc</kbd></dt><dd>Auswahl aufheben</dd></div>
+				<div><dt><kbd>Strg/⌘</kbd> + <kbd>Z</kbd></dt><dd>Rückgängig</dd></div>
+				<div><dt><kbd>Strg/⌘</kbd> + <kbd>Umschalt</kbd> + <kbd>Z</kbd></dt><dd>Wiederholen</dd></div>
+			</dl>
 		</div>
 	);
 }

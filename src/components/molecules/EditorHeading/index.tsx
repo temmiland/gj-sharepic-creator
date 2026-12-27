@@ -11,41 +11,22 @@
 import { WysiwygEditor } from '@/components/molecules/WysiwygEditor';
 import type { FormatAction } from '@/components/molecules/WysiwygEditor';
 
-type EditorHeadingProps = {
-	value: string;
-	onChange: (value: string) => void;
-	maxCharsPerLine?: number;
-	maxLines?: number;
-};
-
 const headingActions: FormatAction[] = [
-	{
-		label: 'Zeile hervorheben',
-		icon: <span>★</span>,
-		wrapper: ['*', ''],
-		lineLevel: true,
-	},
-	{
-		label: 'Inline hervorheben',
-		icon: <span style={{ background: '#9f88ff', color: '#fff', padding: '0 3px' }}>H</span>,
-		wrapper: ['#', '#'],
-	},
+	{ label: 'Zeile hervorheben', icon: <mark>Zeile</mark>, marker: '*', lineLevel: true },
+	{ label: 'Auswahl hervorheben', icon: <span><mark>Aus</mark>wahl</span>, marker: '#' },
 ];
 
-export function EditorHeading({ value, onChange, maxCharsPerLine, maxLines }: EditorHeadingProps) {
+export function EditorHeading({ value, onChange }: { value: string; onChange: (value: string) => void }) {
 	return (
-		<>
-			<h2>Überschrift</h2>
-			<WysiwygEditor
-				value={value}
-				onChange={onChange}
-				actions={headingActions}
-				cols={maxCharsPerLine}
-				rows={maxLines}
-				wrap="hard"
-				maxLength={100}
-				placeholder="Zeile mit ★ hervorheben"
-			/>
-		</>
+		<WysiwygEditor
+			label="Überschrift"
+			value={value}
+			onChange={onChange}
+			actions={headingActions}
+			rows={4}
+			maxLength={100}
+			placeholder="Deine Überschrift"
+			hint="Bis zu 5 Zeilen. Zeilen mit * am Anfang werden hervorgehoben."
+		/>
 	);
 }

@@ -8,16 +8,14 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-h1 {
-	margin: 0;
-	padding: 0.35rem 0.55rem;
+.heading-line {
+	display: flex;
 	width: max-content;
-	position: relative;
-	font-size: 3.75rem;
-	line-height: 1.1;
-	white-space: pre-line;
-
-	font-optical-sizing: auto;
 	font-weight: 800;
-	font-style: normal;
+	font-optical-sizing: auto;
+	white-space: pre;
+
+	span { flex: none; padding: .35rem .55rem; }
+	/* Overlap by a pixel, otherwise fractional widths leave a gap */
+	span + span { margin-left: -1px; }
 }

@@ -8,22 +8,8 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import { Input } from '@/components/atoms/Input';
+import { RangeInput } from '@/components/atoms/Input';
 
-type EditorBackgroundBrightnessProps = {
-	brightness: number;
-	handleBrightness: React.ChangeEventHandler<HTMLInputElement>;
-};
-
-export function EditorBackgroundBrightness({ brightness, handleBrightness }: EditorBackgroundBrightnessProps) {
-	return (
-		<>
-			<h2>Hintergrundbild – Helligkeit</h2>
-			<Input
-				type="number"
-				value={brightness}
-				onChange={handleBrightness}
-			/>
-		</>
-	);
+export function EditorBackgroundBrightness({ brightness, handleBrightness }: { brightness: number; handleBrightness: (value: number) => void }) {
+	return <RangeInput label="Helligkeit" min={0} max={200} value={brightness} display={`${brightness} %`} onChange={handleBrightness} />;
 }

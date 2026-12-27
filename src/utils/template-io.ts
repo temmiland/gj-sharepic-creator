@@ -93,7 +93,7 @@ export function decodeTemplateFromUrl(): SharePicTemplate | null {
 		const params = new URLSearchParams(window.location.search);
 		const raw = params.get('t');
 		if (!raw) return null;
-		const parsed = JSON.parse(decodeURIComponent(raw));
+		const parsed = JSON.parse(raw.startsWith('{') ? raw : decodeURIComponent(raw));
 		if (!validateTemplate(parsed)) return null;
 		const template = parsed as SharePicTemplate;
 		if (!template.templateType) {

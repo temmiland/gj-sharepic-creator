@@ -13,7 +13,7 @@ import type { SharePicTemplate } from '@/types/template';
 export const defaultStoryTemplates: SharePicTemplate[] = [
 	{
 		id: 'story-top',
-		name: 'Top Text',
+		name: 'Text oben',
 		version: 1,
 		templateType: 'overlay',
 		canvas: {
@@ -49,7 +49,7 @@ export const defaultStoryTemplates: SharePicTemplate[] = [
 	},
 	{
 		id: 'story-bottom',
-		name: 'Bottom Text',
+		name: 'Text unten',
 		version: 1,
 		templateType: 'overlay',
 		canvas: {

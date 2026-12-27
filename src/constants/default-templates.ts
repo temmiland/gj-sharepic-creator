@@ -13,7 +13,7 @@ import type { SharePicTemplate } from '@/types/template';
 export const defaultTemplates: SharePicTemplate[] = [
 	{
 		id: 'titleOnly',
-		name: 'Überschrift (opt. Piktogramm)',
+		name: 'Überschrift & Symbol',
 		version: 1,
 		templateType: 'sharepic',
 		canvas: {
@@ -113,7 +113,7 @@ export const defaultTemplates: SharePicTemplate[] = [
 	},
 	{
 		id: 'event',
-		name: 'Veranstaltung (opt. Piktogramm)',
+		name: 'Veranstaltung',
 		version: 1,
 		templateType: 'sharepic',
 		canvas: {
@@ -121,8 +121,8 @@ export const defaultTemplates: SharePicTemplate[] = [
 			height: 450,
 			colorSetName: 'Black',
 			highlightColorName: 'Light Green',
-			backgroundImage: './event_bg.jpg',
-			backgroundPositionValue: 'top left',
+			backgroundImage: '/photos/lagerfeuer.webp',
+			backgroundPositionValue: 'center',
 			backgroundBlur: 0,
 			backgroundBrightness: 100,
 		},
@@ -141,7 +141,7 @@ export const defaultTemplates: SharePicTemplate[] = [
 				x: 29,
 				y: 75,
 				visible: true,
-				content: ['*Weihnachts-', 'feier'],
+				content: ['*Lagerfeuer-', 'abend'],
 				fontSize: 3.75,
 				width: 297,
 			},
@@ -152,8 +152,8 @@ export const defaultTemplates: SharePicTemplate[] = [
 				y: 175,
 				visible: true,
 				content: [
-					'%Mit leckeren Plätzchen, Punsch und Pub-Quiz feiern wir die Weihnachtszeit.%',
-					'%🗓️ Dienstag, 12.12.2025 – 18:30 Uhr%',
+					'%Stockbrot, Musik und nette Leute: Komm vorbei und bring gerne Freund*innen mit!%',
+					'%🗓️ Freitag, 19:00 Uhr%',
 					'%📍 Grünen Quartier, Heinrichstraße 9, Leipzig%',
 				],
 				width: 297,
@@ -162,7 +162,7 @@ export const defaultTemplates: SharePicTemplate[] = [
 	},
 	{
 		id: 'textOnly',
-		name: 'Text (opt. Piktogramm)',
+		name: 'Textbeitrag',
 		version: 1,
 		templateType: 'sharepic',
 		canvas: {
@@ -187,6 +187,7 @@ export const defaultTemplates: SharePicTemplate[] = [
 			{
 				id: 'text-1',
 				type: 'text',
+				fontSize: 1.6,
 				x: 29,
 				y: 50,
 				visible: true,

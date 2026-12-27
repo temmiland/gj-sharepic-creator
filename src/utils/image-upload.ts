@@ -60,6 +60,7 @@ function toImageBlob(dataUrl: string, maxDimension?: number, quality = 0.9): Pro
  * Filename includes a timestamp so old uploads can be cleaned up later.
  */
 export async function uploadImageToSupabase(dataUrl: string, maxDimension?: number, quality?: number): Promise<string> {
+	if (!supabase) throw new Error('Bilder können in dieser Installation nicht hochgeladen werden.');
 	const blob = await toImageBlob(dataUrl, maxDimension, quality);
 
 	const timestamp = Date.now();

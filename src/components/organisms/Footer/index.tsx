@@ -8,19 +8,19 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import './Footer.scss';
 
 export function Footer() {
-	const navigate = useNavigate();
 	return (
-		<footer className="hdg-footer">
-			<div className="hdg-footer__inner">
-				<p>
-					Made with ♥︎ by <a target="_blank" rel="noopener noreferrer" href="https://temmi.land">Temmi Pietsch</a>
-					<br/>
-					v1.0.14 ✦ <a target="_blank" rel="noopener noreferrer" href="https://github.com/temmiland/gj-sharepic-creator">GitHub</a> ✦ <a href="/source-code.zip" download="gj-sharepic-creator-source.zip">Quellcode</a> ✦ <a onClick={() => navigate("/kontakt")}>Kontakt</a> ✦ <a onClick={() => navigate("/datenschutz")}>Datenschutz</a> ✦ <a onClick={() => navigate("/impressum")}>Impressum</a>
-				</p>
+		<footer className="site-footer">
+			<div className="site-width">
+				<span>Mit ♥ von <a target="_blank" rel="noopener noreferrer" href="https://temmi.land">Temmi Pietsch</a> · v2.0.0</span>
+				<a target="_blank" rel="noopener noreferrer" href="https://github.com/temmiland/gj-sharepic-creator">GitHub</a>
+				<a href="/source-code.zip" download="gj-sharepic-creator-source.zip">Quellcode</a>
+				<Link to="/kontakt">Kontakt</Link>
+				<Link to="/datenschutz">Datenschutz</Link>
+				<Link to="/impressum">Impressum</Link>
 			</div>
 		</footer>
 	);

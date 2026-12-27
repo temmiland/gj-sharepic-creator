@@ -9,8 +9,8 @@
  *******************************************************************************/
 
 import { useRef, useEffect } from 'react';
-import type { ColorSet } from '@/types/design-tokens';
-import { useSharePic } from '@/context/SharePicContext';
+import { useSharePic, type SharePicState } from '@/context/SharePicContext';
+import type { CanvasConfig } from '@/constants/canvas';
 import { SharePicCanvas } from '@/components/organisms/SharePicCanvas';
 import { SharePicHeading } from '@/components/molecules/SharePicHeading';
 import { SharePicText } from '@/components/molecules/SharePicText';
@@ -18,32 +18,20 @@ import { SharePicLogo } from '@/components/atoms/SharePicLogo';
 import { SharePicArrow } from '@/components/atoms/SharePicArrow';
 import { pictograms } from '@/constants/pictograms';
 import { getElementSize } from '@/utils/element-size';
-import type { TemplateElement, HeadingElement, TextElement, LogoElement, ArrowElement, PictogramElement, ImageElement } from '@/types/template';
+import type { TemplateElement, PictogramElement, ImageElement } from '@/types/template';
 import './TemplateRenderer.scss';
 
 export function TemplateRenderer() {
-	const { state, dispatch } = useSharePic();
-
-	useEffect(() => {
-		const handler = (e: PointerEvent) => {
-			const canvas = document.getElementById('sharepic-download');
-			const target = e.target as Node;
-			if (canvas && !canvas.contains(target)) {
-				// Don't deselect when interacting with an element editor panel
-				if ((target as HTMLElement).closest?.('[data-element-editor]')) return;
-				dispatch({ type: 'SELECT_ELEMENT', payload: null });
-			}
-		};
-		document.addEventListener('pointerdown', handler);
-		return () => document.removeEventListener('pointerdown', handler);
-	}, [dispatch]);
+	const { state, dispatch, canvasConfig } = useSharePic();
 
 	useEffect(() => {
 		const handler = (e: KeyboardEvent) => {
-			if (e.key !== 'Delete' && e.key !== 'Backspace') return;
 			if (!state.selectedElementId) return;
 			const tag = (e.target as HTMLElement).tagName;
 			if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+			if (e.key === 'Escape') dispatch({ type: 'SELECT_ELEMENT', payload: null });
+			if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+			e.preventDefault();
 			dispatch({ type: 'REMOVE_ELEMENT', payload: state.selectedElementId });
 		};
 		document.addEventListener('keydown', handler);
@@ -51,21 +39,35 @@ export function TemplateRenderer() {
 	}, [state.selectedElementId, dispatch]);
 
 	return (
+		<div onPointerDown={event => {
+			if (!(event.target as Element).closest('.template-element')) dispatch({ type: 'SELECT_ELEMENT', payload: null });
+		}}>
+			<Artwork state={state} canvasConfig={canvasConfig} dispatch={dispatch} />
+		</div>
+	);
+}
+
+export function Artwork({ state, canvasConfig, dispatch, lazy }: {
+	state: SharePicState;
+	canvasConfig: CanvasConfig;
+	dispatch?: ReturnType<typeof useSharePic>['dispatch'];
+	lazy?: boolean;
+}) {
+	return (
 		<SharePicCanvas
-			backgroundImageUploaded={state.backgroundImageUploaded}
-			backgroundImage={state.backgroundImage}
-			backgroundPosition={state.backgroundPosition}
-			backgroundBlur={state.backgroundBlur}
-			backgroundBrightness={state.backgroundBrightness}
-			colorSet={state.colorSet}
-			handleColorSet={(colorSet: ColorSet) => dispatch({ type: 'SET_COLOR_SET', payload: colorSet })}
+			{...state}
+			lazy={lazy}
+			canvasConfig={canvasConfig}
+			handleColorSet={dispatch && (colorSet => dispatch({ type: 'SET_COLOR_SET', payload: colorSet }))}
 		>
 			{state.elements.map(element => {
 				if (!element.visible) return null;
+				const content = <ElementRenderer element={element} state={state} />;
+				if (!dispatch) return <div key={element.id} style={elementStyle(element)}>{content}</div>;
 				const isSelected = state.selectedElementId === element.id;
 				return (
 					<DraggableElement key={element.id} element={element} selected={isSelected}>
-						<ElementRenderer element={element} />
+						{content}
 					</DraggableElement>
 				);
 			})}
@@ -88,7 +90,7 @@ function ResizeHandle({ onPointerDown }: { onPointerDown: (e: React.PointerEvent
 	);
 }
 
-function RotateHandle({ onPointerDown }: { element: ImageElement; onPointerDown: (e: React.PointerEvent) => void }) {
+function RotateHandle({ onPointerDown }: { onPointerDown: (e: React.PointerEvent) => void }) {
 	return (
 		<div
 			className="rotate-handle"
@@ -98,73 +100,6 @@ function RotateHandle({ onPointerDown }: { element: ImageElement; onPointerDown:
 			<svg width="11" height="11" viewBox="0 0 24 24" fill="none">
 				<path d="M21 2v6h-6" stroke="#555" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
 				<path d="M21 13a9 9 0 1 1-3-7.7L21 8" stroke="#555" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-			</svg>
-		</div>
-	);
-}
-
-function CenterButtons({ element }: { element: TemplateElement }) {
-	const { dispatch, canvasConfig } = useSharePic();
-
-	const centerH = (e: React.PointerEvent) => {
-		e.stopPropagation();
-		const { w } = getElementSize(element);
-		dispatch({ type: 'UPDATE_ELEMENT', payload: { id: element.id, changes: { x: Math.round((canvasConfig.width - w) / 2) } } });
-	};
-
-	const centerV = (e: React.PointerEvent) => {
-		e.stopPropagation();
-		const { h } = getElementSize(element);
-		dispatch({ type: 'UPDATE_ELEMENT', payload: { id: element.id, changes: { y: Math.round((canvasConfig.height - h) / 2) } } });
-	};
-
-	return (
-		<>
-			<div className="toolbar-btn toolbar-btn--center" onPointerDown={centerH} title="Horizontal zentrieren">↔</div>
-			<div className="toolbar-btn toolbar-btn--center" onPointerDown={centerV} title="Vertikal zentrieren">↕</div>
-		</>
-	);
-}
-
-function DeleteButton({ elementId }: { elementId: string }) {
-	const { dispatch } = useSharePic();
-
-	const handleClick = (e: React.PointerEvent) => {
-		e.stopPropagation();
-		dispatch({ type: 'REMOVE_ELEMENT', payload: elementId });
-	};
-
-	return (
-		<div
-			className="toolbar-btn toolbar-btn--delete"
-			onPointerDown={handleClick}
-			title="Element löschen"
-		>
-			<svg width="12" height="12" viewBox="0 0 16 16" fill="none">
-				<path d="M3 4h10M6 4V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1M5 4l.7 8.5a1 1 0 0 0 1 .9h2.6a1 1 0 0 0 1-.9L11 4" stroke="#555" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-			</svg>
-		</div>
-	);
-}
-
-function EditButton({ elementId }: { elementId: string }) {
-	const { dispatch } = useSharePic();
-
-	const handleClick = (e: React.PointerEvent) => {
-		e.stopPropagation();
-		dispatch({ type: 'SELECT_ELEMENT', payload: elementId });
-		const editorEl = document.querySelector(`[data-element-editor="${elementId}"]`);
-		if (editorEl) {
-			editorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-			const textarea = editorEl.querySelector('textarea');
-			if (textarea) setTimeout(() => textarea.focus(), 400);
-		}
-	};
-
-	return (
-		<div className="toolbar-btn toolbar-btn--edit" onPointerDown={handleClick} title="Element bearbeiten">
-			<svg width="12" height="12" viewBox="0 0 16 16" fill="none">
-				<path d="M11.5 1.5l3 3L5 14H2v-3L11.5 1.5z" stroke="#555" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round"/>
 			</svg>
 		</div>
 	);
@@ -205,8 +140,11 @@ function DraggableElement({ element, children, selected }: { element: TemplateEl
 			const dx = (ev.clientX - startX) / scale;
 			const dy = (ev.clientY - startY) / scale;
 			const { w, h } = getElementSize(element);
-			const x = Math.round(Math.max(0, Math.min(canvasConfig.width - w, startPosX + dx)));
-			const y = Math.round(Math.max(0, Math.min(canvasConfig.height - h, startPosY + dy)));
+			// Pictures may be cropped by the edge, everything else stays inside
+			const overhangX = element.type === 'image' ? w - 24 : 0;
+			const overhangY = element.type === 'image' ? h - 24 : 0;
+			const x = Math.round(Math.max(-overhangX, Math.min(canvasConfig.width - w + overhangX, startPosX + dx)));
+			const y = Math.round(Math.max(-overhangY, Math.min(canvasConfig.height - h + overhangY, startPosY + dy)));
 			dispatch({
 				type: 'UPDATE_ELEMENT',
 				payload: { id: element.id, changes: { x, y } },
@@ -239,7 +177,7 @@ function DraggableElement({ element, children, selected }: { element: TemplateEl
 				const delta = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
 				dispatch({
 					type: 'UPDATE_ELEMENT',
-					payload: { id: element.id, changes: { size: Math.max(2, startSize + delta / 16) } },
+					payload: { id: element.id, changes: { size: Math.max(2, startSize + delta / 10) } },
 				});
 			};
 			const onUp = () => {
@@ -295,48 +233,25 @@ function DraggableElement({ element, children, selected }: { element: TemplateEl
 		window.addEventListener('pointerup', onUp);
 	};
 
-	const zIndex = getZIndex(element.type);
 	const showResize = selected && (element.type === 'pictogram' || element.type === 'image');
 	const showRotate = selected && element.type === 'image';
-	const showEdit = selected;
-	const showDelete = selected;
 
 	return (
 		<div
 			ref={wrapperRef}
 			className={`template-element ${selected ? 'template-element--selected' : ''}`}
 			style={{
-				position: 'absolute',
-				left: `${element.x}px`,
-				top: `${element.y}px`,
-				zIndex: selected ? zIndex + 5 : zIndex,
+				...elementStyle(element),
 				cursor: 'grab',
 				touchAction: 'none',
 				userSelect: 'none',
-				width: 'fit-content',
-				...(element.type === 'logo' ? { transform: 'rotate(-13deg)', transformOrigin: 'top left' } : {}),			...(element.type === 'image' && (element as ImageElement).rotation ? { transform: `rotate(${(element as ImageElement).rotation}deg)` } : {}),				...(selected ? { outline: `2px dashed ${getContrastOutlineColor(state.colorSet.backgroundColor)}` } : {}),
+				...(selected ? { outline: `2px dashed ${getContrastOutlineColor(state.colorSet.backgroundColor)}` } : {}),
 			}}
 			onPointerDown={handlePointerDown}
 		>
 			{children}
 			{showResize && <ResizeHandle onPointerDown={handleResizeDown} />}
-			{showRotate && <RotateHandle element={element as ImageElement} onPointerDown={handleRotateDown} />}
-			{selected && (
-				<div
-					className="element-toolbar"
-					style={{
-						position: 'absolute',
-						left: '50%',
-						top: '-8px',
-						transform: 'translateX(-50%) translateY(-100%)',
-					}}
-					onPointerDown={e => e.stopPropagation()}
-				>
-					<CenterButtons element={element} />
-					{showEdit && <EditButton elementId={element.id} />}
-					{showDelete && <DeleteButton elementId={element.id} />}
-				</div>
-			)}
+			{showRotate && <RotateHandle onPointerDown={handleRotateDown} />}
 		</div>
 	);
 }
@@ -353,108 +268,48 @@ function getZIndex(type: TemplateElement['type']): number {
 	}
 }
 
-function ElementRenderer({ element }: { element: TemplateElement }) {
+function elementStyle(element: TemplateElement): React.CSSProperties {
+	return {
+		position: 'absolute',
+		left: element.x,
+		top: element.y,
+		width: 'fit-content',
+		zIndex: getZIndex(element.type),
+		...(element.type === 'logo' && { transform: 'rotate(-13deg)', transformOrigin: 'top left' }),
+		...(element.type === 'image' && element.rotation && { transform: `rotate(${element.rotation}deg)` }),
+	};
+}
+
+function ElementRenderer({ element, state }: { element: TemplateElement; state: SharePicState }) {
+	const { colorSet, highlightColor } = state;
 	switch (element.type) {
 		case 'heading':
-			return <HeadingRenderer element={element} />;
+			return (
+				<div style={{ width: element.width, pointerEvents: 'none' }}>
+					<SharePicHeading multiLineText={element.content} colorSet={colorSet} highlightColor={highlightColor} fontSize={element.fontSize} plain={element.plain} lineGap={element.lineGap} />
+				</div>
+			);
 		case 'text':
-			return <TextRenderer element={element} />;
+			return (
+				<div style={{ width: element.width, pointerEvents: 'none' }}>
+					<SharePicText multiLineText={element.content} colorSet={colorSet} highlightColor={highlightColor} fontSize={element.fontSize} lineHeight={element.lineHeight} paragraphGap={element.paragraphGap} />
+				</div>
+			);
 		case 'logo':
-			return <LogoRenderer element={element} />;
+			return <SharePicLogo localGroup={element.localGroup} visible color={colorSet.accentColor} />;
 		case 'arrow':
-			return <ArrowRenderer element={element} />;
-		case 'pictogram':
-			return <PictogramRenderer element={element} />;
+			return <SharePicArrow visible color={colorSet.accentColor} size={element.size} />;
 		case 'image':
-			return <ImageRenderer element={element} />;
-		default:
-			return null;
+			return <img src={element.src} alt="" draggable={false} style={{ width: element.width, height: element.height, display: 'block', pointerEvents: 'none', opacity: element.opacity }} />;
+		case 'pictogram': {
+			const pictogram = pictograms.find(item => item.name === element.pictogramName);
+			if (!pictogram) return null;
+			return (
+				<img src={pictogram.path} alt={pictogram.name} draggable={false} style={{
+					width: `${element.size}rem`, height: `${element.size}rem`, display: 'block', pointerEvents: 'none',
+					filter: colorSet.name === 'Black' ? 'invert()' : '',
+				}} />
+			);
+		}
 	}
-}
-
-function ImageRenderer({ element }: { element: ImageElement }) {
-	return (
-		<img
-			src={element.src}
-			alt=""
-			style={{
-				width: `${element.width}px`,
-				height: `${element.height}px`,
-				display: 'block',
-				pointerEvents: 'none',
-				opacity: element.opacity,
-			}}
-			draggable={false}
-		/>
-	);
-}
-
-function HeadingRenderer({ element }: { element: HeadingElement }) {
-	const { state } = useSharePic();
-	return (
-		<div style={{ width: `${element.width}px`, pointerEvents: 'none' }}>
-			<SharePicHeading
-				multiLineText={element.content}
-				colorSet={state.colorSet}
-				highlightColor={state.highlightColor}
-				fontSize={element.fontSize}
-			/>
-		</div>
-	);
-}
-
-function TextRenderer({ element }: { element: TextElement }) {
-	const { state } = useSharePic();
-	return (
-		<div style={{ width: `${element.width}px`, pointerEvents: 'none' }}>
-			<SharePicText
-				multiLineText={element.content}
-				colorSet={state.colorSet}
-				highlightColor={state.highlightColor}
-			/>
-		</div>
-	);
-}
-
-function LogoRenderer({ element }: { element: LogoElement }) {
-	const { state } = useSharePic();
-	return (
-		<SharePicLogo
-			localGroup={element.localGroup}
-			visible={true}
-			color={state.colorSet.accentColor}
-		/>
-	);
-}
-
-function ArrowRenderer({ element }: { element: ArrowElement }) {
-	const { state } = useSharePic();
-	return (
-		<SharePicArrow
-			visible={true}
-			color={state.colorSet.accentColor}
-			size={element.size}
-		/>
-	);
-}
-
-function PictogramRenderer({ element }: { element: PictogramElement }) {
-	const { state } = useSharePic();
-	const pictogram = pictograms.find(p => p.name === element.pictogramName);
-	if (!pictogram) return null;
-
-	return (
-		<img
-			src={pictogram.path}
-			alt={pictogram.name}
-			style={{
-				width: `${element.size}rem`,
-				height: `${element.size}rem`,
-				display: 'block',
-				pointerEvents: 'none',
-				filter: state.colorSet.name === 'Black' ? 'invert()' : '',
-			}}
-			draggable={false}
-		/>
-	);
 }

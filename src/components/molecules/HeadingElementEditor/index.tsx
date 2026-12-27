@@ -9,58 +9,26 @@
  *******************************************************************************/
 
 import { useSharePic } from '@/context/SharePicContext';
+import { RangeInput } from '@/components/atoms/Input';
 import { EditorHeading } from '@/components/molecules/EditorHeading';
 import type { HeadingElement } from '@/types/template';
 
 export function HeadingElementEditor({ element }: { element: HeadingElement }) {
 	const { dispatch } = useSharePic();
+	const update = (changes: Partial<HeadingElement>) => dispatch({ type: 'UPDATE_ELEMENT', payload: { id: element.id, changes } });
 
 	return (
 		<>
-			<label className="element-editor__field">
-				Schriftgröße (rem)
-				<input
-					type="number"
-					step={0.1}
-					min={1}
-					max={6}
-					value={element.fontSize}
-					onChange={e =>
-						dispatch({
-							type: 'UPDATE_ELEMENT',
-							payload: { id: element.id, changes: { fontSize: Number(e.target.value) } },
-						})
-					}
-					className="element-editor__control"
-				/>
-			</label>
-			<label className="element-editor__field">
-				Breite (px)
-				<input
-					type="number"
-					min={50}
-					max={360}
-					value={element.width}
-					onChange={e =>
-						dispatch({
-							type: 'UPDATE_ELEMENT',
-							payload: { id: element.id, changes: { width: Number(e.target.value) } },
-						})
-					}
-					className="element-editor__control"
-				/>
-			</label>
 			<EditorHeading
 				value={element.content.join('\n')}
-				onChange={value =>
-					dispatch({
-						type: 'UPDATE_ELEMENT',
-						payload: { id: element.id, changes: { content: value.split(/\r?\n/).slice(0, 5) } },
-					})
-				}
-				maxCharsPerLine={20}
-				maxLines={5}
+				onChange={value => update({ content: value.split(/\r?\n/).slice(0, 5) })}
 			/>
+			<label className="check">
+				<input type="checkbox" checked={!element.plain} onChange={event => update({ plain: !event.target.checked })} />
+				Kasten hinter dem Text
+			</label>
+			<RangeInput label="Schriftgröße" min={1} max={16} step={.05} value={element.fontSize} display={`${Math.round(element.fontSize * 10)} px`} onChange={fontSize => update({ fontSize })} />
+			<RangeInput label="Zeilenabstand" min={-16} max={32} value={element.lineGap ?? 0} display={`${element.lineGap ?? 0} px`} onChange={lineGap => update({ lineGap })} />
 		</>
 	);
 }

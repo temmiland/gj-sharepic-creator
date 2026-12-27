@@ -23,6 +23,7 @@ export function useDefaultTemplates(
 	const [templates, setTemplates] = useState<SharePicTemplate[]>(fallback);
 
 	useEffect(() => {
+		if (!supabase) return;
 		let mounted = true;
 		supabase
 			.from('default_templates')

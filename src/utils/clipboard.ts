@@ -21,7 +21,10 @@ export async function copyToClipboard(text: string): Promise<void> {
 		el.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
 		document.body.appendChild(el);
 		el.select();
-		document.execCommand('copy');
-		document.body.removeChild(el);
+		try {
+			if (!document.execCommand('copy')) throw new Error('Kopieren fehlgeschlagen');
+		} finally {
+			el.remove();
+		}
 	}
 }

@@ -1,0 +1,45 @@
+/*******************************************************************************
+ * gj-sharepic-creator
+ * Copyright (c) 2025-2026 temmiland
+ *
+ * Licensed under the Affero General Public License (AGPL) Version 3.0;
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ *     - https://gjsharepics.temmi.land/license
+ *******************************************************************************/
+
+@use '../../../page' as *;
+
+.hdg-templates {
+	@include page(var(--page));
+
+	&__head {
+		position: relative;
+		margin-bottom: 3.2rem;
+		p { max-width: 52rem; font-size: 2rem; line-height: 1.5; }
+	}
+	&__art {
+		position: absolute;
+		right: 0;
+		top: -3rem;
+		width: 24rem;
+		height: 20rem;
+		.deco:nth-child(1) { width: 19rem; left: 0; top: 0; }
+		.deco:nth-child(2) { width: 12.6rem; left: 3.2rem; top: 4rem; transform: rotate(-8deg); }
+		.deco:nth-child(3) { width: 7.4rem; right: 0; bottom: 0; transform: rotate(14deg); filter: drop-shadow(0 3px 2px #19132330); }
+	}
+	ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(24rem, 42%), 1fr));
+		gap: 3.6rem clamp(1.4rem, 2vw, 2.8rem);
+		margin: 2.4rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	h2 { margin-top: 4rem; }
+
+	@media (max-width: 860px) {
+		&__art { display: none; }
+		.template-link > span { font-size: 1.5rem; }
+	}
+}

@@ -12,7 +12,6 @@ import { useLocation } from 'react-router';
 import { useEffect } from 'react';
 import { Header } from '@/components/organisms/Header';
 import { Footer } from '@/components/organisms/Footer';
-import { DonateBanner } from '@/components/organisms/DonateBanner';
 import './AppLayout.scss';
 
 type AppLayoutProps = {
@@ -29,11 +28,10 @@ export function AppLayout({ children }: AppLayoutProps) {
 
 	return (
 		<>
-			<DonateBanner />
 			<Header />
-			<div className="hdg-route">
+			<main className="hdg-route">
 				{children}
-			</div>
+			</main>
 			<Footer />
 		</>
 	);

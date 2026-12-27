@@ -8,28 +8,30 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, useId } from 'react';
+import { toggleMarker } from '@/utils/toggle-marker';
 import './WysiwygEditor.scss';
 
 export type FormatAction = {
 	label: string;
 	icon: React.ReactNode;
-	wrapper: [string, string];
+	marker: string;
 	lineLevel?: boolean;
 };
 
 type WysiwygEditorProps = {
+	label: string;
+	hint: string;
 	value: string;
 	onChange: (value: string) => void;
 	actions: FormatAction[];
 	rows?: number;
-	cols?: number;
 	maxLength?: number;
-	wrap?: string;
 	placeholder?: string;
 };
 
-export function WysiwygEditor({ value, onChange, actions, rows, cols, maxLength, wrap, placeholder }: WysiwygEditorProps) {
+export function WysiwygEditor({ label, hint, value, onChange, actions, rows, maxLength, placeholder }: WysiwygEditorProps) {
+	const id = useId();
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
 	const applyFormat = useCallback((action: FormatAction) => {
@@ -53,7 +55,7 @@ export function WysiwygEditor({ value, onChange, actions, rows, cols, maxLength,
 			}
 
 			const line = lines[lineIndex];
-			const prefix = action.wrapper[0];
+			const prefix = action.marker;
 
 			if (line.startsWith(prefix)) {
 				lines[lineIndex] = line.substring(prefix.length);
@@ -67,33 +69,12 @@ export function WysiwygEditor({ value, onChange, actions, rows, cols, maxLength,
 				textarea.focus();
 			});
 		} else {
-			const selectedText = value.substring(start, end);
-			const [prefix, suffix] = action.wrapper;
-
-			const beforeStart = Math.max(0, start - prefix.length);
-			const afterEnd = Math.min(value.length, end + suffix.length);
-			const textBefore = value.substring(beforeStart, start);
-			const textAfter = value.substring(end, afterEnd);
-
-			let newValue: string;
-			let newStart: number;
-			let newEnd: number;
-
-			if (textBefore === prefix && textAfter === suffix) {
-				newValue = value.substring(0, beforeStart) + selectedText + value.substring(afterEnd);
-				newStart = beforeStart;
-				newEnd = beforeStart + selectedText.length;
-			} else {
-				newValue = value.substring(0, start) + prefix + selectedText + suffix + value.substring(end);
-				newStart = start + prefix.length;
-				newEnd = end + prefix.length;
-			}
-
-			onChange(newValue);
+			const next = toggleMarker(value, start, end, action.marker);
+			onChange(next.value);
 
 			requestAnimationFrame(() => {
 				textarea.focus();
-				textarea.setSelectionRange(newStart, newEnd);
+				textarea.setSelectionRange(next.start, next.end);
 			});
 		}
 	}, [value, onChange]);
@@ -101,31 +82,32 @@ export function WysiwygEditor({ value, onChange, actions, rows, cols, maxLength,
 	return (
 		<div className="wysiwyg-editor">
 			<div className="wysiwyg-editor__toolbar">
-				{actions.map((action) => (
+				<label htmlFor={id}>{label}</label>
+				{actions.map(action => (
 					<button
 						key={action.label}
 						type="button"
-						className="wysiwyg-editor__btn"
 						title={action.label}
-						onMouseDown={(e) => {
-							e.preventDefault();
-							applyFormat(action);
-						}}
+						aria-label={action.label}
+						// Keeps focus and selection in the textarea
+						onMouseDown={event => event.preventDefault()}
+						onClick={() => applyFormat(action)}
 					>
 						{action.icon}
 					</button>
 				))}
 			</div>
 			<textarea
+				id={id}
 				ref={textareaRef}
+				aria-describedby={`${id}-hint`}
 				value={value}
-				onChange={(e) => onChange(e.target.value)}
+				onChange={event => onChange(event.target.value)}
 				rows={rows}
-				cols={cols}
 				maxLength={maxLength}
-				wrap={wrap}
 				placeholder={placeholder}
 			/>
+			<p className="hint" id={`${id}-hint`}>{hint}</p>
 		</div>
 	);
 }

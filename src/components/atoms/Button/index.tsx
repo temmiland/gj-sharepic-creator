@@ -8,17 +8,16 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
-import './Button.scss';
-
 type ButtonProps = {
 	onClick: () => void;
 	children?: React.ReactNode;
 	disabled?: boolean;
+	variant?: 'dark' | 'lime' | 'outline';
 };
 
-export function Button({ onClick, children = "Buttontext", disabled }: ButtonProps) {
+export function Button({ onClick, children = "Buttontext", disabled, variant = 'dark' }: ButtonProps) {
 	return (
-		<button className="hdg-button" onClick={onClick} disabled={disabled}>
+		<button type="button" className={`pill pill--${variant}`} onClick={onClick} disabled={disabled}>
 			{children}
 		</button>
 	);
