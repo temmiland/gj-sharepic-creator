@@ -8,6 +8,7 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
+import { SHARED_DAYS } from '@/constants/retention';
 import type { SharePicTemplate } from '@/types/template';
 import { copyToClipboard } from '@/utils/clipboard';
 import { encodeTemplateForUrl, hasDataUrls } from '@/utils/template-url';
@@ -23,7 +24,7 @@ async function createLink(template: SharePicTemplate): Promise<string> {
 /** Copies a link to the template. Returns an error message for the user, or null if it worked. */
 export async function copyTemplateLink(template: SharePicTemplate): Promise<string | null> {
 	if (!hasServer && hasDataUrls(template)) return 'Ohne Server lassen sich eigene Bilder nur per JSON-Datei teilen.';
-	if (hasServer && hasDataUrls(template) && !window.confirm('Eigene Bilder werden hochgeladen und sind über den Link öffentlich abrufbar. Fortfahren?')) return 'Teilen abgebrochen.';
+	if (hasServer && hasDataUrls(template) && !window.confirm(`Eigene Bilder werden hochgeladen und sind ${SHARED_DAYS} Tage lang über den Link öffentlich abrufbar. Fortfahren?`)) return 'Teilen abgebrochen.';
 	try {
 		if (!hasServer) {
 			await copyToClipboard(`${window.location.origin}${window.location.pathname}?t=${encodeTemplateForUrl(template)}`);

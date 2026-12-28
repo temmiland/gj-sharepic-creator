@@ -8,6 +8,7 @@
  *     - https://gjsharepics.temmi.land/license
  *******************************************************************************/
 
+import { SHARED_DAYS } from '@/constants/retention';
 import './Privacy.scss';
 
 export function Privacy() {
@@ -114,6 +115,12 @@ export function Privacy() {
 			<p>Ihre personenbezogenen Daten werden von Cloudflare so lange gespeichert, wie es für die beschriebenen Zwecke erforderlich ist.</p>
 			<p>Weitere Informationen zu Widerspruchs- und Beseitigungsmöglichkeiten gegenüber Cloudflare finden Sie unter: <a href="https://opr.vc/docs/cdn/cloudflare/https%3A%2F%2Fwww.cloudflare.com%2Fresources%2Fassets%2Fslt3lc6tev37%2F1M1j5uuFDuLTYiZJJDPBag%2F770322411bcac7f8bcc350e31b1e8319%2FCustomer_DPA_v.3_1_-_de-de_19_Oct_2020.pdf" target="_blank" rel="noopener noreferrer">Cloudflare DPA</a></p>
 			<p>Cloudflare hat Compliance-Maßnahmen für internationale Datenübermittlungen umgesetzt. Diese gelten für alle weltweiten Aktivitäten, bei denen Cloudflare personenbezogene Daten von natürlichen Personen in der EU verarbeitet. Diese Maßnahmen basieren auf den EU-Standardvertragsklauseln (SCCs). Weitere Informationen finden Sie unter: <a href="https://www.cloudflare.com/cloudflare_customer_SCCs-German.pdf" target="_blank" rel="noopener noreferrer">https://www.cloudflare.com/cloudflare_customer_SCCs-German.pdf</a></p>
+			<h3>Supabase (Vorlagen teilen und einreichen)</h3>
+			<p>Wenn Sie im Editor einen Link zu Ihrem Entwurf erstellen oder eine Vorlage einreichen, übertragen wir deren Inhalt einschließlich eigener Fotos und Ihrer Notiz an Supabase. Anbieter ist die Supabase Pte. Ltd., 65 Chulia Street #38-02/03, OCBC Centre, Singapore 049513. Die Daten werden auf Servern in Irland gespeichert. Supabase verarbeitet dabei auch Ihre IP-Adresse, ebenso wenn Sie einen geteilten Link öffnen oder der Editor zusätzliche Vorlagen lädt.</p>
+			<p>Geteilte Vorlagen kann jede Person abrufen, die den Link kennt. Hochgeladene Fotos sind über ihre Internetadresse öffentlich abrufbar. Bitte laden Sie nur Fotos hoch, deren Veröffentlichung Sie verantworten können.</p>
+			<p>Geteilte Vorlagen und hochgeladene Fotos löschen wir automatisch nach {SHARED_DAYS} Tagen, eingereichte Vorlagen nach einem Jahr. Auf Wunsch löschen wir sie früher, eine E-Mail an welcome@temmi.land genügt.</p>
+			<p>Die Verarbeitung erfolgt, um die von Ihnen gewünschte Funktion bereitzustellen (Art. 6 Abs. 1 lit. b DSGVO), im Übrigen auf Grundlage unseres berechtigten Interesses an einem funktionierenden Angebot (Art. 6 Abs. 1 lit. f DSGVO).</p>
+			<p>Supabase ist als Auftragsverarbeiter für uns tätig. Soweit Daten in Länder außerhalb der EU übermittelt werden, etwa für den technischen Support, geschieht das auf Grundlage der EU-Standardvertragsklauseln. Weitere Informationen finden Sie unter <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">https://supabase.com/privacy</a>.</p>
 		</div>
 	);
 }
