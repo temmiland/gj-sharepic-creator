@@ -31,12 +31,16 @@ export function SelectionBar({ onEdit }: { onEdit: () => void }) {
 		<div className="selection-bar">
 			<div className="selection-bar__actions" role="group" aria-label={`${label} bearbeiten`}>
 				<strong>{label}</strong>
-				{element.locked ? <ToolButton icon="lock" label="Entsperren" onClick={() => dispatch({ type: 'TOGGLE_LOCK', payload: element.id })} /> : <>
-				<ToolButton icon="edit" label="Bearbeiten" onClick={onEdit} />
-				<ToolButton icon="centerX" label="Horizontal zentrieren" onClick={() => update({ x: centerElementHorizontally(element, canvasConfig.width) })} />
-				<ToolButton icon="centerY" label="Vertikal zentrieren" onClick={() => update({ y: centerElementVertically(element, canvasConfig.height) })} />
-				<ToolButton icon="trash" label="Löschen" title="Löschen (Entf)" danger onClick={() => dispatch({ type: 'REMOVE_ELEMENT', payload: element.id })} />
-				</>}
+				{element.locked ? (
+					<ToolButton icon="lock" label="Entsperren" onClick={() => dispatch({ type: 'TOGGLE_LOCK', payload: element.id })} />
+				) : (
+					<>
+						<ToolButton icon="edit" label="Bearbeiten" onClick={onEdit} />
+						<ToolButton icon="centerX" label="Horizontal zentrieren" onClick={() => update({ x: centerElementHorizontally(element, canvasConfig.width) })} />
+						<ToolButton icon="centerY" label="Vertikal zentrieren" onClick={() => update({ y: centerElementVertically(element, canvasConfig.height) })} />
+						<ToolButton icon="trash" label="Löschen" title="Löschen (Entf)" danger onClick={() => dispatch({ type: 'REMOVE_ELEMENT', payload: element.id })} />
+					</>
+				)}
 			</div>
 		</div>
 	);

@@ -17,8 +17,7 @@
 	&__tools:not([hidden]) { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 	.panel { flex: 1; }
 	&__grip { display: none; }
-	.draft-error { margin: 0 1rem; text-align: center; color: var(--error); font-size: 1.35rem; }
-	.draft-status { color: #32613b; font-size: 1.4rem; }
+	&__draft-error { margin: 0 1rem; text-align: center; color: var(--error); font-size: 1.35rem; }
 
 	&__stage {
 		position: relative;
@@ -42,14 +41,6 @@
 		overscroll-behavior: contain;
 	}
 	&__bottom { display: flex; align-items: center; justify-content: space-between; padding-inline: 1.6rem; gap: .6rem; }
-	.selection-bar { padding: 0; }
-	&__zoom {
-		display: flex; align-items: center; flex: none;
-		background: white; border-radius: 3rem; padding: .3rem; box-shadow: 0 0 0 1px #1417111a;
-		button { font-size: 2rem; min-width: 4rem; height: 4rem; border-radius: 2rem; }
-		button:nth-child(2) { font-size: 1.35rem; font-weight: 700; min-width: 5rem; }
-		button:hover:not(:disabled) { background: var(--lime); }
-	}
 	/* Measured separately, because the zoomed canvas must not influence its own size */
 	&__measure { position: absolute; inset: 1.2rem 2.4rem; pointer-events: none; }
 	&__canvas {
@@ -85,13 +76,9 @@
 
 @media (max-width: 880px), (max-height: 550px) {
 	.editor { --header: 5.3rem; }
-	#root:has(.editor) .site-header__inner { height: 5.2rem; }
-	#root:has(.editor) .brand__logo { font-size: 1.55rem; }
 }
 @media (max-height: 550px) {
 	.editor__measure { inset: .4rem; }
-	.editor .selection-bar { height: 5.4rem; }
-	.editor .editor-toolbar { padding-block: .3rem; }
 }
 @media (max-width: 880px) and (max-aspect-ratio: 1/1), (max-width: 560px) {
 	.editor {
@@ -115,7 +102,7 @@
 }
 .editor.editor--collapsed { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 @media (max-width: 1024px), (pointer: coarse) {
-	.editor .panel :is(input, textarea, select) { font-size: 16px; }
+	/* Only the sheet and the field remain, see useKeyboardViewport */
 	.editor.editor--typing {
 		position: fixed;
 		inset: var(--keyboard-top) 0 auto;
@@ -130,12 +117,7 @@
 }
 @container stage (max-width: 525px) {
 	.editor__bottom { padding-inline: .8rem; }
-	.editor__bottom .selection-bar__actions { padding-inline: .3rem; strong { display: none; } }
-	.editor__bottom .tool-button { width: 3.8rem; height: 3.8rem; }
-	.editor__bottom .selection-bar p { font-size: 1.3rem; text-align: left; }
 }
 @container stage (max-width: 335px) {
 	.editor__bottom { padding-inline: .4rem; gap: .3rem; }
-	.editor__bottom .tool-button, .editor__zoom button { min-width: 0; width: 3.2rem; }
-	.editor__zoom button:nth-child(2) { min-width: 4.3rem; font-size: 1.2rem; }
 }

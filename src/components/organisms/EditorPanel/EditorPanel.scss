@@ -66,3 +66,7 @@
 	.panel__tabs { padding: .5rem; gap: .2rem; button { font-size: 1.2rem; padding-inline: .2rem; } }
 	.panel__content { padding: 1.4rem; }
 }
+/* iOS zooms in on smaller fields */
+@media (max-width: 1024px), (pointer: coarse) {
+	.panel :is(input, textarea, select) { font-size: 16px; }
+}

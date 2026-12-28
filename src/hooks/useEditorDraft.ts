@@ -1,71 +1,86 @@
+/*******************************************************************************
+ * gj-sharepic-creator
+ * Copyright (c) 2025-2026 temmiland
+ *
+ * Licensed under the Affero General Public License (AGPL) Version 3.0;
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ *     - https://gjsharepics.temmi.land/license
+ *******************************************************************************/
+
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { CanvasConfig } from '@/constants/canvas';
-import type { TemplateType } from '@/types/template';
 import type { SharePicState } from '@/types/sharepic-state';
+import { deleteDrafts, writeLastDraft, writeTabDraft } from '@/utils/draft-storage';
 import { stateToTemplate } from '@/utils/template-state';
-import { parseTemplate } from '@/utils/template-validation';
+import { useSharePic } from './useSharePic';
 
-const lastDraft = (type: TemplateType) => `gj-last-draft:${type}`;
+const SAVE_DELAY = 300;
 
-export function readDraft(key: string, type: TemplateType, allowLast: boolean) {
-	try {
-		const draft = parseTemplate(JSON.parse(sessionStorage.getItem(key) ?? 'null'));
-		if (draft?.templateType === type) return draft;
-	} catch {
-		if (!allowLast) return null;
-	}
-	if (!allowLast) return null;
-	try {
-		const draft = parseTemplate(JSON.parse(localStorage.getItem(lastDraft(type)) ?? 'null'));
-		return draft?.templateType === type ? draft : null;
-	} catch { return null; }
-}
+const isSameDesign = (first: SharePicState, second: SharePicState) =>
+	(Object.keys(first) as (keyof SharePicState)[]).every(field => field === 'selectedElementId' || first[field] === second[field]);
 
-export function useEditorDraft(key: string, state: SharePicState, config: CanvasConfig, restored: boolean) {
-	const [status, setStatus] = useState<'idle' | 'restored' | 'saved' | 'failed'>(restored ? 'restored' : 'idle');
-	const pending = useRef<SharePicState | null>(null);
+/** Saves the design while it is edited. The page identifies it within this tab. */
+export function useEditorDraft(page: string, restored: boolean) {
+	const { state, canvasConfig, canUndo, canRedo } = useSharePic();
+	const [status, setStatus] = useState<'none' | 'saved' | 'failed'>(restored ? 'saved' : 'none');
+	const pending = useRef<{ state: SharePicState; own: boolean } | null>(null);
 	const previous = useRef(state);
+	// Without any steps, the design was only opened from a link and must not replace the user's last draft
+	const own = canUndo || canRedo;
 
-	const flush = useCallback(() => {
+	const save = useCallback(() => {
 		if (!pending.current) return;
-		const json = JSON.stringify(stateToTemplate(pending.current, config));
-		try { sessionStorage.setItem(key, json); } catch { setStatus('failed'); }
+		const draft = stateToTemplate(pending.current.state, canvasConfig);
 		try {
-			localStorage.setItem(lastDraft(config.templateType), json);
-			pending.current = null;
-			setStatus('saved');
+			writeTabDraft(page, draft);
 		} catch {
-			setStatus('failed');
+			// Only needed for a reload, where the last draft helps as well
 		}
-	}, [key, config]);
+		if (pending.current.own) {
+			try {
+				writeLastDraft(draft);
+				setStatus('saved');
+			} catch {
+				// Stays pending and is tried again with the next change
+				setStatus('failed');
+				return;
+			}
+		}
+		pending.current = null;
+	}, [page, canvasConfig]);
 
 	useLayoutEffect(() => {
-		const onVisibility = () => { if (document.hidden) flush(); };
-		document.addEventListener('visibilitychange', onVisibility);
-		window.addEventListener('pagehide', flush);
-		return () => {
-			document.removeEventListener('visibilitychange', onVisibility);
-			window.removeEventListener('pagehide', flush);
-			flush();
-		};
-	}, [flush]);
-
-	useLayoutEffect(() => {
-		const last = previous.current;
+		if (!isSameDesign(previous.current, state)) pending.current = { state, own };
 		previous.current = state;
-		if (Object.keys(state).some(field => field !== 'selectedElementId' && last[field as keyof SharePicState] !== state[field as keyof SharePicState])) {
-			pending.current = state;
-		}
 		if (!pending.current) return;
-		const timer = window.setTimeout(flush, 300);
-		return () => window.clearTimeout(timer);
-	}, [state, flush]);
+		const timer = setTimeout(save, SAVE_DELAY);
+		return () => clearTimeout(timer);
+	}, [state, own, save]);
+
+	// Phones close pages in the background without any further notice
+	useLayoutEffect(() => {
+		const handleVisibility = () => { if (document.hidden) save(); };
+		document.addEventListener('visibilitychange', handleVisibility);
+		window.addEventListener('pagehide', save);
+		return () => {
+			document.removeEventListener('visibilitychange', handleVisibility);
+			window.removeEventListener('pagehide', save);
+			save();
+		};
+	}, [save]);
 
 	useEffect(() => {
 		if (status !== 'failed') return;
-		const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true; };
+		const warn = (event: BeforeUnloadEvent) => event.preventDefault();
 		window.addEventListener('beforeunload', warn);
 		return () => window.removeEventListener('beforeunload', warn);
 	}, [status]);
-	return status;
+
+	const deleteDraft = useCallback(() => {
+		pending.current = null;
+		deleteDrafts(canvasConfig.templateType);
+		setStatus('none');
+	}, [canvasConfig.templateType]);
+
+	return { status, deleteDraft };
 }

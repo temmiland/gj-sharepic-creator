@@ -136,7 +136,7 @@ describe('Shared links', () => {
 
 	it.each(['t=kaputt', `t=${encodeTemplateForUrl(storyTemplates[0])}`])('reports a broken link or the wrong format (%.12s)', search => {
 		open(search);
-		expect(screen.getByText('Die geteilte Vorlage konnte nicht geladen werden.')).toBeInTheDocument();
+		expect(screen.getByText(/^Die geteilte Vorlage konnte nicht geladen werden/)).toBeInTheDocument();
 	});
 });
 

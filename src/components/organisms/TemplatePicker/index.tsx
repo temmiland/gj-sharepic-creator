@@ -20,7 +20,7 @@ import { copyTemplateLink } from '@/services/share-link';
 import type { SharePicTemplate } from '@/types/template';
 import { exportTemplateAsJson, importTemplateFromFile } from '@/utils/template-file';
 import { templateToState } from '@/utils/template-state';
-import { independentCopy } from '@/utils/template-storage';
+import { toOwnTemplate } from '@/utils/template-storage';
 import './TemplatePicker.scss';
 
 export function TemplatePicker() {
@@ -38,7 +38,7 @@ export function TemplatePicker() {
 	const importFile = async (file: File) => {
 		setImportError(null);
 		try {
-			const template = independentCopy(await importTemplateFromFile(file, templateType));
+			const template = toOwnTemplate(await importTemplateFromFile(file, templateType));
 			saveCustomTemplate(template);
 			select(template);
 		} catch (error) {

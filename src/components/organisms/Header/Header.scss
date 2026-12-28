@@ -68,3 +68,10 @@
 		}
 	}
 }
+/* Leaves more height for the editor, which subtracts it in --header */
+@media (max-width: 880px), (max-height: 550px) {
+	#root:has(.editor) .site-header {
+		&__inner { height: 5.2rem; }
+		.brand__logo { font-size: 1.55rem; }
+	}
+}

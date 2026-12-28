@@ -9,12 +9,11 @@
  *******************************************************************************/
 
 .selection-bar {
-	flex: none;
+	min-width: 0;
 	display: grid;
 	place-items: center;
 	height: 7.6rem;
-	padding: 0 1.6rem;
-	p { margin: 0; color: var(--muted); font-size: 1.45rem; font-weight: 550; text-align: center; line-height: 1.35; }
+	p { margin: 0; color: var(--muted); font-size: 1.45rem; font-weight: 550; line-height: 1.35; }
 	&__actions {
 		display: flex;
 		align-items: center;
@@ -26,7 +25,15 @@
 		strong { margin-right: .8rem; font-size: 1.5rem; font-weight: 700; }
 	}
 	@media (max-width: 880px) and (max-aspect-ratio: 1/1), (max-width: 560px) { height: 5.8rem; }
+	@media (max-height: 550px) { height: 5.4rem; }
 }
-@container stage (max-width: 350px) {
-	.selection-bar__actions { padding-inline: .6rem; strong { display: none; } }
+@container stage (max-width: 525px) {
+	.selection-bar {
+		p { font-size: 1.3rem; }
+		.tool-button { width: 3.8rem; height: 3.8rem; }
+		&__actions { padding-inline: .3rem; strong { display: none; } }
+	}
+}
+@container stage (max-width: 335px) {
+	.selection-bar .tool-button { width: 3.2rem; }
 }

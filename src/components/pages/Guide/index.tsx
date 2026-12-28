@@ -12,6 +12,7 @@ import { Link } from 'react-router';
 import { Icon } from '@/components/atoms/Icon';
 import { Smiley } from '@/components/atoms/Smiley';
 import { TemplatePreview } from '@/components/organisms/TemplatePreview';
+import { SHARED_DAYS } from '@/constants/retention';
 import { sharepicTemplates } from '@/constants/templates';
 import './Guide.scss';
 
@@ -43,8 +44,8 @@ export function Guide() {
 			</div>
 
 			<h2>Speichern und teilen</h2>
-			<p>Der Editor merkt sich in diesem Browser den letzten Entwurf je Format, auch nach dem Schließen des Tabs. Öffne „Sharepic erstellen“ oder „Story-Overlay erstellen“, um weiterzumachen. Ein Vorlagenlink öffnet stattdessen die verlinkte Vorlage.</p>
-			<p>Unter „Speichern“ legst du weitere Versionen als eigene Vorlagen ab oder exportierst eine Datei inklusive eigener Bilder. Beim Teilen per Link werden eigene Bilder erst nach deiner Bestätigung hochgeladen. Ohne Server kannst du sie per Datei weitergeben.</p>
+			<p>Der Editor merkt sich in diesem Browser den letzten Entwurf je Format, auch nach dem Schließen des Tabs. An einem gemeinsam genutzten Gerät löschst du ihn danach unter „Speichern“. Öffne „Sharepic erstellen“ oder „Story-Overlay erstellen“, um weiterzumachen. Ein Vorlagenlink öffnet stattdessen die verlinkte Vorlage.</p>
+			<p>Unter „Speichern“ legst du weitere Versionen als eigene Vorlagen ab oder exportierst eine Datei inklusive eigener Bilder. Beim Teilen per Link werden eigene Bilder erst nach deiner Bestätigung hochgeladen. Der Link und die Bilder darin funktionieren {SHARED_DAYS} Tage lang. Willst du etwas länger aufheben, exportiere es als Datei. Ohne Server kannst du sie per Datei weitergeben.</p>
 			<h2>Ebenen und Ausrichtung</h2>
 			<p>Unter „Inhalt“ liegt die oberste Ebene vorne. Ziehe am Griff oder nutze die Pfeile im geöffneten Element. Dort kannst du es auch duplizieren. Das Schloss schützt vor versehentlichen Änderungen. Beim Verschieben rastet das Element an den Rändern und in der Mitte ein. Halte Alt gedrückt, um es frei zu bewegen. Tippe auf die Prozentzahl, um das Bild wieder einzupassen.</p>
 

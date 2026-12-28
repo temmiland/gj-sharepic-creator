@@ -24,7 +24,9 @@ export function useEditorShortcuts({ state, dispatch, undo, redo }: Pick<SharePi
 
 	useEffect(() => {
 		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.defaultPrevented || event.isComposing || document.querySelector('dialog[open]')) return;
+			if (event.defaultPrevented || event.isComposing) return;
+			// The fullscreen view only takes them while editing
+			if (document.querySelector('dialog[open]:not(:has(.template-element))')) return;
 			if (['INPUT', 'TEXTAREA', 'SELECT'].includes((event.target as HTMLElement).tagName)) return;
 
 			const key = event.key.toLowerCase();
@@ -39,8 +41,9 @@ export function useEditorShortcuts({ state, dispatch, undo, redo }: Pick<SharePi
 			if (!element) return;
 			if (event.key === 'Escape') {
 				dispatch({ type: 'SELECT_ELEMENT', payload: null });
-			} else if (element.locked) return;
-			else if (event.key === 'Delete' || event.key === 'Backspace') {
+			} else if (element.locked) {
+				return;
+			} else if (event.key === 'Delete' || event.key === 'Backspace') {
 				event.preventDefault();
 				dispatch({ type: 'REMOVE_ELEMENT', payload: element.id });
 			} else if (event.key in arrows) {

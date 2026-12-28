@@ -35,3 +35,6 @@
 @container stage (max-width: 285px) {
 	.editor-toolbar { gap: .3rem; padding-inline: .5rem; &__tools .tool-button { width: 3.45rem; } }
 }
+@media (max-height: 550px) {
+	.editor-toolbar { padding-block: .3rem; }
+}

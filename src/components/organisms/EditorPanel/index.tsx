@@ -10,6 +10,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Icon } from '@/components/atoms/Icon';
+import { DraftStatus } from '@/components/molecules/DraftStatus';
 import { ElementList } from '@/components/organisms/ElementList';
 import { StyleSettings } from '@/components/organisms/StyleSettings';
 import { TemplateIOSection } from '@/components/organisms/TemplateIOSection';
@@ -25,11 +26,19 @@ const tabs = [
 
 export type EditorTab = typeof tabs[number]['id'];
 
-export function EditorPanel({ tab, onTabChange, draftSaved }: { tab: EditorTab; onTabChange: (tab: EditorTab) => void; draftSaved: boolean }) {
+type EditorPanelProps = {
+	tab: EditorTab;
+	onTabChange: (tab: EditorTab) => void;
+	/** Missing while there is no draft */
+	onDeleteDraft?: () => void;
+};
+
+export function EditorPanel({ tab, onTabChange, onDeleteDraft }: EditorPanelProps) {
 	const panel = useRef<HTMLDivElement>(null);
 	const current = tabs.findIndex(({ id }) => id === tab);
 	const { Content } = tabs[current];
 
+	// An open element scrolls to itself
 	useEffect(() => {
 		if (!panel.current!.querySelector('.element-editor--selected')) panel.current!.scrollTop = 0;
 	}, [tab]);
@@ -60,7 +69,7 @@ export function EditorPanel({ tab, onTabChange, draftSaved }: { tab: EditorTab; 
 			</div>
 			<div className="panel__content" ref={panel} role="tabpanel" id="editor-panel" aria-labelledby={`tab-${tab}`}>
 				<Content />
-				{tab === 'save' && draftSaved && <p className="draft-status"><Icon name="check" size={16} /> Entwurf in diesem Browser gesichert</p>}
+				{tab === 'save' && onDeleteDraft && <DraftStatus onDelete={onDeleteDraft} />}
 			</div>
 		</div>
 	);
