@@ -1,3 +1,13 @@
+/*******************************************************************************
+ * gj-sharepic-creator
+ * Copyright (c) 2025-2026 temmiland
+ *
+ * Licensed under the Affero General Public License (AGPL) Version 3.0;
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ *     - https://gjsharepics.temmi.land/license
+ *******************************************************************************/
+
 import { afterEach, expect, it, vi } from 'vitest';
 import { sharepicTemplates, storyTemplates } from '@/constants/templates';
 import { stateToTemplate, templateToState } from '@/utils/template-state';
@@ -23,8 +33,8 @@ afterEach(() => {
 
 it.each([sharepicTemplates[0], storyTemplates[0]])('Supabase: share, read and submit $templateType', async source => {
 	const template = stateToTemplate(templateToState(source), getCanvasConfig(source.templateType));
-	const id = crypto.randomUUID();
 	const requests: string[] = [];
+	let sharedId = '';
 	configure();
 	if (!live) {
 		vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init = {}) => {
@@ -36,26 +46,27 @@ it.each([sharepicTemplates[0], storyTemplates[0]])('Supabase: share, read and su
 				expect(url.searchParams.get('template_type')).toBe(`eq.${source.templateType}`);
 				return Response.json([{ template }]);
 			}
-			if (init.method === 'GET') {
-				expect(url.searchParams.get('id')).toBe(`eq.${id}`);
-				return Response.json({ template });
-			}
 			const body = JSON.parse(String(init.body));
+			if (table === 'get_shared_template') return Response.json(body.template_id === sharedId ? template : null);
 			expect(body.template).toEqual(template);
 			if (table === 'template_submissions') {
 				expect(body.message).toBe('Test');
 				return new Response(null, { status: 201 });
 			}
-			return Response.json({ id }, { status: 201 });
+			sharedId = body.id;
+			// Asking for the row back would need permission to read the table
+			expect(new Headers(init.headers).get('Prefer') ?? '').not.toContain('return=representation');
+			return new Response(null, { status: 201 });
 		});
 	}
 	const api = await import('@/services/templates');
 	const defaults = await api.loadServerTemplates(source.templateType);
 	expect(defaults.every(item => item.templateType === source.templateType)).toBe(true);
-	const sharedId = await api.createSharedTemplate(template);
-	expect(await api.loadSharedTemplate(sharedId)).toEqual({ ...template, id: sharedId });
+	const id = await api.createSharedTemplate(template);
+	expect(await api.loadSharedTemplate(id)).toEqual({ ...template, id });
+	expect(await api.loadSharedTemplate(crypto.randomUUID())).toBeNull();
 	await api.submitTemplateForReview(template, ' Test ');
-	if (!live) expect(requests).toEqual(['GET default_templates', 'POST shared_templates', 'GET shared_templates', 'POST template_submissions']);
+	if (!live) expect(requests).toEqual(['GET default_templates', 'POST shared_templates', 'POST get_shared_template', 'POST get_shared_template', 'POST template_submissions']);
 });
 
 it('Supabase: uploads an image and reads it through the public URL', async () => {

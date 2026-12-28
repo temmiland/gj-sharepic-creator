@@ -10,6 +10,7 @@
 
 import type { SharePicTemplate, TemplateType } from '@/types/template';
 import { parseTemplate } from '@/utils/template-validation';
+import { generateUUID } from '@/utils/uuid';
 import { getSupabase } from './supabase';
 
 /** Templates enabled in the database, on top of the gallery */
@@ -26,16 +27,19 @@ export async function loadServerTemplates(type: TemplateType): Promise<SharePicT
 
 /** Returns the id for the shared link. */
 export async function createSharedTemplate(template: SharePicTemplate): Promise<string> {
-	const { data, error } = await (await getSupabase()).from('shared_templates').insert({ template }).select('id').single();
+	// Chosen here, because the table can't be read, not even right after saving
+	const id = generateUUID();
+	const { error } = await (await getSupabase()).from('shared_templates').insert({ id, template });
 	if (error) throw error;
-	return data.id;
+	return id;
 }
 
+/** Shared templates can only be read one by one with the id from the link, see supabase/schema.sql. */
 export async function loadSharedTemplate(id: string): Promise<SharePicTemplate | null> {
-	const { data, error } = await (await getSupabase()).from('shared_templates').select('template').eq('id', id).single();
+	const { data, error } = await (await getSupabase()).rpc('get_shared_template', { template_id: id });
 	if (error) throw error;
 	// Anyone can store shared templates, so they are checked like an imported file
-	const template = parseTemplate(data.template);
+	const template = parseTemplate(data);
 	return template && { ...template, id };
 }
 

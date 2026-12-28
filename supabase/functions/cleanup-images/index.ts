@@ -1,6 +1,7 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-const MAX_AGE_MS = 2 * 24 * 60 * 60 * 1000; // 2 days
+// Same period as in supabase/schema.sql and src/constants/retention.ts
+const MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
 
 Deno.serve(async () => {
 	const supabase = createClient(
@@ -35,24 +36,6 @@ Deno.serve(async () => {
 	if (toDelete.length > 0) {
 		const { error } = await supabase.storage.from('images').remove(toDelete);
 		if (error) return new Response(error.message, { status: 500 });
-
-		const botToken = Deno.env.get('TELEGRAM_BOT_TOKEN');
-		const chatId = Deno.env.get('TELEGRAM_CHAT_ID');
-		if (botToken && chatId) {
-			try {
-				const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({
-						chat_id: chatId,
-						text: `🗑️ Cleanup: ${toDelete.length} alte Bild${toDelete.length === 1 ? '' : 'er'} gelöscht`,
-					}),
-				});
-				if (!res.ok) console.error('Telegram notification failed:', res.status);
-			} catch (err) {
-				console.error('Telegram notification error:', err);
-			}
-		}
 	}
 
 	return new Response(`Deleted ${toDelete.length} files`, { status: 200 });

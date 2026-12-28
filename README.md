@@ -72,7 +72,7 @@ bun run test:run   # single run
 bun run lint       # ESLint
 ```
 
-The normal suite exercises the Supabase client with simulated HTTP responses. To run against a disposable local Supabase stack, set `VITE_SUPABASE_URL` (loopback only) and `VITE_SUPABASE_ANON_KEY`, then run `VITE_GJ_LOCAL_INTEGRATION=1 npm run test:run -- src/test/supabase.test.ts`. Apply the template tables and anonymous policies first and create a public `images` bucket with anonymous insert permission. The live test creates shared designs, a test image and review submissions; keep notification triggers disconnected and discard the test stack afterwards.
+The normal suite exercises the Supabase client with simulated HTTP responses. To run against a disposable local Supabase stack, set `VITE_SUPABASE_URL` (loopback only) and `VITE_SUPABASE_ANON_KEY`, then run `VITE_GJ_LOCAL_INTEGRATION=1 npm run test:run -- src/test/supabase.test.ts`. Apply `supabase/schema.sql` first. The live test creates shared designs, a test image and review submissions. Discard the test stack afterwards.
 
 ## 🧱 Project Structure
 
@@ -90,6 +90,7 @@ The interface follows **Atomic Design**. A component may only use components fro
 | `src/services` | Supabase and everything built on it |
 | `src/utils` | Helpers without state |
 | `src/constants` | Colours, pictograms, stickers, photos and the template gallery |
+| `supabase` | Complete database schema and the function that deletes old photos |
 | `src/styles` | Global styles and shared mixins, component styles are next to their component |
 
 To add a template, describe its layout in `src/constants/templates/sharepics.ts` or `stories.ts`.
